@@ -1,0 +1,581 @@
+/* core/ui.css — הגיליון המשותף
+   ── סולמות ──
+   תחת הפחתת תנועה כל --dur-N הוא 0s ולא 0 — משך בלי יחידה אינו ערך תקף והמאפיין נזרק בשקט.
+   --tabbar-h — גובה שורת הניווט התחתונה; סוף התוכן וכל אלמנט צף מעליה נגזרים ממנו, וריווח שאינו נגזר נדבק לשורה או משאיר חור.
+   --tab-pill-w · --tab-pill-h — מידות הגלולה של הלשונית הפעילה, זהות בכולן: גלולה שנגזרת מגודל האייקון צמודה לו באחת ורחבה באחרת. */
+/* ── הגופנים — Heebo לגוף ולמספרים, ו-Frank Ruhl Libre לכותרות; משתנים, מהריפו ולא מ-Google Fonts: אותו מראה בכל מכשיר, וגם בלי רשת;
+   שניהם בכל אפליקציה — שמורים מראש וטעונים מראש, כך שכל אפליקציה יכולה להשתמש בכל אחד ── */
+@font-face{font-family:Heebo;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/heebo-hebrew.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Heebo;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/heebo-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* הספרות וה-₪ של הרישום בשלבים — אותו גופן, מוקטנות ביחס לאותיות כמו בבנק: כך שורה שיש בה מספר נראית בגודל של שכנותיה */
+@font-face{font-family:"Heebo Steps";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/heebo-latin.woff2) format("woff2");unicode-range:U+0030-0039;size-adjust:91%}
+@font-face{font-family:"Heebo Steps";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/heebo-hebrew.woff2) format("woff2");unicode-range:U+20AA;size-adjust:91%}
+@font-face{font-family:"Heebo Steps B";font-style:normal;font-weight:520;font-display:swap;src:url(fonts/heebo-latin.woff2) format("woff2");unicode-range:U+0030-0039;size-adjust:94%}
+@font-face{font-family:"Heebo Steps B";font-style:normal;font-weight:520;font-display:swap;src:url(fonts/heebo-hebrew.woff2) format("woff2");unicode-range:U+20AA;size-adjust:94%}
+:root{--st-ff:"Heebo Steps",Heebo,sans-serif;--st-s:13.9px;--st-v:19.8px;--st-wt:440;--st-wv:470}
+@font-face{font-family:"Frank Ruhl Libre";font-style:normal;font-weight:300 900;font-display:swap;src:url(fonts/frank-ruhl-libre-hebrew.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Frank Ruhl Libre";font-style:normal;font-weight:300 900;font-display:swap;src:url(fonts/frank-ruhl-libre-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* ── שבירת מילה — מילה נשברת באמצעה רק כשאינה נכנסת בשורה שלמה (קישור, מייל, מספר ארוך), כדי שלא תחרוג מהמסך;
+   ומילה ברכיב צר — הרכיב מקטין את הגופן עד שהיא נכנסת, ואינו שובר אותה ── */
+body{overflow-wrap:anywhere}
+/* ── מרכוז — אייקון, מספר ואות: לפי הצורה שנראית, ולא לפי קו הכתב או גובה השורה ──
+   אייקון — `.ico` בכפתור: גם כשאינו flex, ואינו נמעך כשהטקסט ארוך · מספר — `.cnt` · `.nb` בתגית (הריווח שמעל ומתחת כאן, והצדדים והצבע
+   באפליקציה), ו-`.nc` בעיגול · אות — `.lc`: ראשי תיבות בעיגול, ואות אחת — `centerLetters` מודדת אותה (ל · י · ק אינן בגובה השאר). */
+button .ico,button svg{flex:none;vertical-align:middle}
+.cnt,.nb{display:inline-block;flex:none;line-height:1;text-align:center;padding-block:.35em}
+.nc,.lc{font-weight:inherit}
+.lc{display:block;line-height:1;position:relative;top:-.02em}
+@supports (text-box:trim-both cap alphabetic){
+  .cnt,.nb{text-box:trim-both cap alphabetic;padding-block:.48em}
+  .nc{text-box:trim-both cap alphabetic}
+}
+:root{
+--fs-1:.65rem;--fs-2:.75rem;--fs-3:.85rem;--fs-4:.95rem;--fs-5:1.2rem;--fs-6:1.7rem;--fs-7:2.8rem;
+--sp-1:2px;--sp-2:4px;--sp-3:6px;--sp-4:8px;--sp-5:12px;--sp-6:16px;--sp-7:24px;
+--r-1:4px;--r-2:6px;--r-3:8px;--r-4:10px;--r-5:14px;--r-6:20px;--r-7:999px;
+--z-1:1;--z-2:10;--z-3:20;--z-4:30;--z-5:40;--z-6:50;--z-7:60;--z-8:70;
+--dur-1:.12s;--dur-2:.15s;--dur-3:.2s;--dur-4:.3s;--dur-5:.6s;--dur-6:.7s;--ease:cubic-bezier(.2,.8,.3,1);
+--op-1:.3;--op-2:.4;--op-3:.5;--op-4:.6;--op-5:.7;--op-6:.8;--op-7:.85;
+--lh-1:1;--lh-2:1.3;--lh-3:1.45;--lh-4:1.6;--lh-5:1.75;--lh-6:2;
+--ls-1:.3px;--ls-2:1px;--ls-3:4px;--ls-n1:-.4px;--ls-n2:-1px;
+--col:1100px;/* רוחב התוכן במחשב — אחד לכל האפליקציות; מתחתיו העמודה ממלאת את המסך */
+--tabbar-h:64px;--tab-pill-w:48px;--tab-pill-h:32px;
+--veil:rgba(10,20,30,.5);--veil-deep:rgba(0,0,0,.75);
+--alert:#B3261E;--on-alert:#FFFFFF;
+--sh-1:rgba(0,0,0,.10);--sh-2:rgba(0,0,0,.22);--sh-3:rgba(0,0,0,.35);
+--on-dark:#FFFFFF;--on-dark-2:rgba(255,255,255,.9);--on-dark-3:rgba(255,255,255,.65);--fill-dark:rgba(255,255,255,.15)
+}
+@media (prefers-reduced-motion:reduce){
+  :root{--dur-1:0s;--dur-2:0s;--dur-3:0s;--dur-4:0s;--dur-5:0s;--dur-6:0s}
+}
+/* ── משטח לחיץ וחלון דו-שיח ── */
+button,[data-act]{-webkit-user-select:none;user-select:none}
+body.locked,body:has(>.steps){overflow:hidden}
+.veil{position:fixed;inset:0;z-index:var(--z-4);background:var(--veil);display:none;justify-content:center}
+.veil.open{display:flex}
+.sheet-hd{display:flex;align-items:center;gap:var(--sp-5)}
+.sheet-hd .x{background:none;border:0;cursor:pointer;flex:none;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.sheet-hd .x .ico{width:20px;height:20px}
+@media (hover:hover){
+  .sheet-hd .x:hover{background:var(--card-2)}
+}
+.sheet-ft{display:flex}
+/* חלון דו-שיח בגובה המסך לכל היותר — בטלפון ובמחשב: הכותרת והכפתורים נשארים במקומם, והתוכן נגלל ביניהם, בתוך החלון.
+   גובה משלו — אפליקציה שקובעת (גיליון הבחירה בשיעורים); הקובע הוא המסך, לא התוכן. */
+.veil-modal .sheet{display:flex;flex-direction:column;overflow:hidden;
+  max-height:calc(100dvh - 2 * var(--sp-6) - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.veil-modal .sheet-hd,.veil-modal .sheet-ft{flex:none}
+.veil-modal .sheet-bd{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+/* חלון השאלה — צורה אחת בכל האפליקציות, כמו באנר העדכון, ורק הצבעים לפי האפליקציה: כרטיס ממורכז, הכותרת בצבע האפליקציה,
+   האישור מלא בצבע האפליקציה והביטול במסגרת; ובשאלת מחיקה (danger ב-ask) — האישור באדום הרך. הבורר כפול, כדי לגבור על גיליון האפליקציה. */
+.veil.veil-ask{align-items:center;padding:var(--sp-6)}
+.veil.veil-ask .sheet{width:100%;max-width:380px;max-height:none;margin:0;padding:0;background:var(--card);color:var(--text);
+  border:0;border-radius:var(--r-6);box-shadow:0 12px 40px rgba(0,0,0,.22);overflow:hidden}
+.veil.veil-ask .sheet::before{content:none}
+.veil.veil-ask .sheet-hd{position:static;display:flex;padding:var(--sp-6) var(--sp-6) var(--sp-3);margin:0;border:0;background:none}
+.veil.veil-ask .sheet-hd h3{flex:1;margin:0;font:inherit;font-family:"Frank Ruhl Libre",serif;font-size:var(--fs-5);font-weight:800;color:var(--brand-ink)}
+/* הטקסט — צמוד לתחילת השורה: לא ממורכז ולא מיושר לשני הצדדים */
+.veil.veil-ask .sheet-bd{padding:0 var(--sp-6) var(--sp-5);margin:0;font-size:var(--fs-3);line-height:1.5;color:var(--text-2);text-align:start}
+.veil.veil-ask .sheet-ft{display:flex;gap:var(--sp-4);padding:var(--sp-5) var(--sp-6) var(--sp-6);margin:0;border:0;background:none}
+.veil.veil-ask .sheet-ft button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-3);min-height:44px;font:inherit;font-weight:700;cursor:pointer;
+  border-radius:var(--r-5);padding:var(--sp-5) var(--sp-6);background:var(--card);color:var(--text);border:1px solid var(--border);box-shadow:none}
+.veil.veil-ask .sheet-ft #ask-yes{background:var(--brand-fill);color:var(--on-brand);border-color:var(--brand-fill)}
+.veil.veil-ask .sheet-ft #ask-yes.danger{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-soft)}
+/* גוף או תחתית ריקים אינם תופסים מקום — הריווח של מיכל ריק נראה כחור בדיאלוג. */
+.sheet-bd:empty,
+.sheet-ft:empty{display:none}
+/* ── רשימה נפתחת עם חיפוש ──
+   כאן המבנה בלבד — המראה והמצבים בגיליון של האפליקציה, ואותם מצבים בכל אחת.
+   הרשימה ב-body ובמיקום קבוע, והמשתנים נכתבים מהמלבן של השדה; בדרגת הדיאלוג ואחריו ב-DOM — רשימה בתוך דיאלוג צפה מעליו.
+   --combo-gap המרווח מהשדה ו---combo-max הגובה המרבי — של האפליקציה. */
+.combo{position:relative}
+.combo-list{--combo-top:0px;--combo-left:0px;--combo-w:100%;--combo-room:100vh;--combo-gap:0px;--combo-max:240px;
+  position:fixed;z-index:var(--z-4);overflow-y:auto;
+  top:calc(var(--combo-top) + var(--combo-gap));left:var(--combo-left);width:var(--combo-w);
+  max-height:min(var(--combo-max), calc(var(--combo-room) - var(--combo-gap)))}
+.combo-list.is-up{top:calc(var(--combo-top) - var(--combo-gap))}
+.combo-opt{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);width:100%;
+  border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.combo-empty{cursor:default}
+.combo-more{display:block;width:100%;border:0;background:none;font:inherit;cursor:pointer;text-align:center}
+/* ── הצעה לפעולה — באנר העדכון וכרטיס ההתראות (.offer) ──
+   באנר העדכון —
+   יושב במקום הטוסט בלי מרווח משלו — טוסט שמופיע בזמן שהבאנר פתוח עולה מעליו.
+   צורה אחת בכל האפליקציות — רקע מלא בצבע האפליקציה, קו מסגרת דק בגוון הכיתוב וכפתור לבן.
+   המסגרת: באנר על מסך בצבעו נבלע בלעדיה. והוא מעל הנעילה, --z-8: גרסה ישנה במסך הכניסה עלולה לחסום כניסה. */
+.offer{
+  position:fixed;inset-inline:0;z-index:var(--z-8);
+  bottom:calc(var(--toast-bottom) + env(safe-area-inset-bottom));
+  display:none;justify-content:center;padding:0 var(--sp-6)}
+.offer.show{display:flex}
+.offer .in{
+  background:var(--brand);color:var(--on-brand);border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:var(--r-5);padding:var(--sp-5) var(--sp-5) var(--sp-5) var(--sp-6);
+  display:flex;align-items:center;gap:var(--sp-5);box-shadow:0 6px 24px var(--sh-3);
+  font-size:var(--fs-3);font-weight:700;max-width:520px;width:100%
+}
+.offer button{
+  margin-inline-start:auto;background:var(--on-brand);color:var(--brand);border:0;border-radius:var(--r-4);
+  padding:var(--sp-4) var(--sp-6);font-family:inherit;font-weight:700;cursor:pointer;font-size:var(--fs-3);flex:none
+}
+.offer button.x{
+  margin-inline-start:0;background:none;color:var(--on-brand);opacity:var(--op-5);padding:0;width:32px;height:32px;
+  display:inline-flex;align-items:center;justify-content:center}
+.offer button.x .ico{width:18px;height:18px}
+/* אייקון מצב (stIcon) — בטוסט, בכותרת דיאלוג, בכפתור עסוק ובסרגל הסנכרון: בגודל הטקסט ובצבעו, ממורכז לשורה */
+.st-ic{display:inline-flex;vertical-align:-.22em;margin-inline-end:.4em;flex:none}
+.st-ic .ico{width:1.2em;height:1.2em}
+.updater .upd-ic{display:inline-flex;flex:none}
+.updater .upd-ic .ico{width:20px;height:20px}
+/* ── שכבת הטוסט ──
+   div לכל הודעה — אלמנט קבוע אחד נדרס בהודעה השנייה.
+   המשתנה --toasts-lift הוא גובה הבאנר הפתוח ומרווח, נמדד בפתיחתו ונכתב ב-setProperty; אפס כשהוא סגור. */
+.toasts{--toasts-lift:0px;position:fixed;inset-inline:0;bottom:calc(var(--toast-bottom) + env(safe-area-inset-bottom) + var(--toasts-lift));z-index:var(--z-5);display:grid;gap:var(--sp-4);justify-items:center;pointer-events:none;padding:0 var(--sp-6)}
+.toast{background:var(--brand-soft);color:var(--brand-ink);border-radius:var(--r-6);padding:var(--sp-5) var(--sp-7);font-size:var(--fs-3);font-weight:600;line-height:var(--lh-3);box-shadow:0 6px 20px var(--sh-2);max-width:92vw;text-align:center;animation:toastUp var(--dur-3) ease-out}
+.toast.bad{background:var(--bad);color:var(--bad-soft)}
+.toast.good{background:var(--brand-fill);color:var(--on-brand)}
+.toast.out{opacity:0;transition:opacity var(--dur-4)}
+@keyframes toastUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* ── מצבי רכיב ──
+   important! ב-.hidden בכוונה — המחלקה חייבת לגבור על כלל אחר שנותן display. */
+.hidden{display:none !important}
+/* html בבורר — אין להסירו: הקובץ נטען לפני app/style.css, ומצב עסוק חייב לגבור על הסמן של הרכיב. */
+html .is-busy{opacity:var(--op-4);cursor:wait}
+/* ── ארבעת סוגי ההודעה — טוסט · פס מצב · התרעה · הצעה לפעולה (באנר העדכון, כרטיס ההתראות) ──
+   פס מצב — מידע מתמשך שאינו דורש פעולה (ממתינים לסנכרון): למטה, צהוב, בלי כפתור; ומעל שורת הניווט (pendPlace). */
+.statusbar{position:fixed;z-index:var(--z-3);inset-inline:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:var(--sp-3);
+  padding:var(--sp-4) var(--sp-5);direction:rtl;text-align:center;font-weight:600;font-size:var(--fs-2);line-height:var(--lh-3);
+  color:var(--warn);background:var(--warn-soft);box-shadow:0 -2px 10px var(--sh-1)}
+.statusbar.hidden{display:none}
+/* התרעה — תקלה שדורשת תשומת לב (האחסון חסום או מלא · ממתין מעל יממה): למעלה, אדומה, ✕ אחד; כמה — זו מתחת לזו.
+   דרגת «נעילה» — נשארת גלויה מעל כל מסך. */
+.alerts{position:fixed;z-index:var(--z-7);inset-inline:0;top:0;display:flex;flex-direction:column}
+.alert{display:flex;align-items:center;gap:var(--sp-4);direction:rtl;background:var(--alert);color:var(--on-alert);
+  font-weight:700;font-size:var(--fs-3);line-height:var(--lh-3);padding:var(--sp-5) var(--sp-5);box-shadow:0 2px 14px var(--sh-3)}
+.alert:first-child{padding-top:calc(var(--sp-5) + env(safe-area-inset-top, 0px))}
+.alert + .alert{border-top:1px solid var(--fill-dark)}
+.alert .alert-t{flex:1;min-width:0}
+.alert button{flex:none;width:32px;height:32px;padding:0;border:0;background:transparent;color:var(--on-alert);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center}
+.alert button .ico,.alert button svg{width:20px;height:20px}
+/* תגית «ממתין» בשורה — בגוון האזהרה, ואחרי יממה בגוון הכישלון */
+.pend-tag{display:inline-block;background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn);border-radius:999px;
+  padding:0 7px;font-size:.68rem;font-weight:700;line-height:var(--lh-4);white-space:nowrap;vertical-align:middle;margin:0 4px}
+.pend-tag.late{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+/* ── שומר העלייה ──
+   בצבעי offline שבתצורה, והכפתור בצבעים ההפוכים — צבע שלישי אינו בתצורה. */
+.boot-fail{--boot-bg:#FFFFFF;--boot-ink:#1A1A1A;--boot-bg-dark:#121212;--boot-ink-dark:#F2F2F2;
+  --boot-fg-use:var(--boot-ink);--boot-bg-use:var(--boot-bg);
+  position:fixed;inset:0;z-index:var(--z-7);display:flex;align-items:center;justify-content:center;
+  padding:var(--sp-7);background:var(--boot-bg-use);color:var(--boot-fg-use);
+  font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+@media (prefers-color-scheme:dark){
+  .boot-fail{--boot-fg-use:var(--boot-ink-dark);--boot-bg-use:var(--boot-bg-dark)}
+}
+.boot-fail-box{max-width:340px;text-align:center}
+.boot-fail-msg{margin:0 0 var(--sp-7);font-size:var(--fs-5);font-weight:700}
+.boot-fail-btn{border:0;border-radius:var(--r-5);padding:var(--sp-5) var(--sp-7);font:inherit;font-weight:700;
+  cursor:pointer;user-select:none;background:var(--boot-fg-use);color:var(--boot-bg-use)}
+.boot-fail-btn:focus-visible{outline:3px solid var(--boot-fg-use);outline-offset:3px}
+/* ── מצב הטעינה ── */
+.view-loading{min-height:60vh;display:grid;place-items:center}
+.view-spin{width:28px;height:28px;border-radius:var(--r-7);border:3px solid var(--border);
+  border-top-color:var(--brand);animation:view-spin .8s linear infinite}
+@keyframes view-spin{to{transform:rotate(360deg)}}
+/* מציין הטעינה של הדף — סמל האפליקציה, כמו מסך הפתיחה של המעטפת */
+.view-logo{width:96px;height:96px;border-radius:22%;animation:view-pulse 1.6s ease-in-out infinite}
+@keyframes view-pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.view-spin,.view-logo{animation:none}}
+/* טעינת הדף הראשונה — כמו מסך הפתיחה של המעטפת: לבן על כל המסך, והסמל בצבעו במרכז, באותו קנבס של 288,
+   כדי שהמעבר מהמסך של אנדרואיד לדף לא יזיז את הסמל ולא ישנה את חדותו. */
+.view-boot{position:fixed;inset:0;z-index:var(--z-6);min-height:0;background:#fff}
+.view-boot .view-logo{width:288px;height:288px;max-width:none;border-radius:0;animation:none}
+/* מעל המסך הראשון, עד שהוא מוכן (_bootReveal) — כמעט אטום, כדי שהדפדפן יצייר את מה שמתחתיו לפני שהוא נחשף */
+body>.view-boot{opacity:.999;transition:opacity .16s ease-out .22s}
+body>.view-boot.out{opacity:0;pointer-events:none}
+/* היציאה, כמו במעטפת — הסמל נמוג אל הלבן, ורק אז הלבן נמוג אל האפליקציה */
+.view-boot .view-logo{transition:opacity .22s ease-out}
+.view-boot.out .view-logo{opacity:0}
+/* ── הקליפה החשופה ──
+   הקוד חושף את המסגרת רק יחד עם מסך שמשתמש בה — מסגרת גלויה לפני המסך הראשון מהבהבת מעליו.
+   שתי מחלקות — גוברות על ה-display שהאפליקציה נותנת למסגרת במחלקה אחת. */
+.is-bare > :not(.view){display:none}
+/* ── חלון כרטיס מעל רשימה (cardWinHTML) — אחד בגיוס ובשכר לימוד: על כל המסך בטלפון; ממורכז ומוגבל ברוחב במסך רחב ── */
+.card-win{position:fixed;inset:0;z-index:var(--z-3);display:flex;justify-content:center;align-items:flex-start;overflow:hidden;
+  padding:calc(var(--sp-6) + env(safe-area-inset-top)) var(--sp-5) calc(var(--sp-6) + env(safe-area-inset-bottom))}
+.cw-bg{position:fixed;inset:0;background:var(--veil)}
+.cw-in{position:relative;width:100%;max-width:820px}
+/* החלון בגובה המסך לכל היותר: הפס שבראשו (cw-band) נשאר במקומו, והתוכן נגלל בתוך הכרטיס (cw-card) — ולא כל החלון. */
+.cw-in > .cw-card{max-height:calc(100dvh - 2 * var(--sp-6) - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+.cw-card > .cw-band{position:sticky;top:0;z-index:var(--z-2)}
+/* טלפון לרוחב — המסך נמוך: הפס נגלל עם התוכן, ובחלון שהמקלדת פתוחה מתחתיו נגלל הכל */
+@media (orientation:landscape) and (max-height:480px){.cw-card > .cw-band{position:static}}
+@media (orientation:landscape) and (max-height:300px){.veil-modal .sheet{overflow-y:auto}.veil-modal .sheet-bd{flex:none;overflow:visible}}
+body:has(.card-win){overflow:hidden}
+/* ── רשימת תשלומים — «קבלה» (receiptHTML) — זהה לפלט הבנק, ובאותן מידות (נמדדו בצילום המסך): שורה לכל תשלום, בשתי שורות כתיבה ·
+   בעליונה — היום, השם, הסכום והחץ; בתחתונה — החודש והאמצעי; ושם ארוך עולה כלפי מעלה · אגורות, הסימן ו-₪ בשבעים אחוז · והקו המפריד מוזח משני הצדדים ── */
+.rc-day{font-size:var(--fs-1);font-weight:800;color:var(--text-3);padding:var(--sp-5) var(--sp-2) var(--sp-2);border-bottom:1px solid var(--border)}
+.rc{display:grid;grid-template:auto minmax(1rem,auto) / 2.1rem minmax(0,1fr) auto auto;column-gap:16px;align-items:end;align-items:last baseline;position:relative;padding:25px var(--sp-2) 30px}
+.rc:not(:last-child,.rc-dashed)::after{content:"";position:absolute;inset:auto 14px 0;height:1px;background:var(--border)}
+.rc[data-act]{cursor:pointer}
+.rc-date,.rc-who{display:contents}
+.rc-date b,.rc-who b,.rc-amt{grid-row:1}
+.rc-date small,.rc-who small{grid-row:2;margin-top:1px}
+.rc-date b,.rc-date small{grid-column:1;justify-self:center;text-align:center;white-space:nowrap;color:var(--text-2)}
+.rc-date b{font-size:1.5rem;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+.rc-date small{font-size:1rem;font-weight:300;line-height:1}
+.rc-month b{font-size:1rem;font-weight:400}
+.rc-nodate small{grid-row:1/3;align-self:center;margin:0;font-size:var(--fs-1);line-height:1.25;white-space:normal}
+.rc-who b,.rc-who small{grid-column:2;min-width:0;overflow-wrap:anywhere}
+.rc-who b{font-size:1rem;font-weight:500;line-height:1;margin-top:-1em;color:var(--text-2)}
+.rc-who small{font-size:.9rem;font-weight:300;line-height:1.1;color:var(--text-2)}
+.rc-who small:first-child{grid-row:1;margin:0}
+.rc-who small .ico{width:14px;height:14px;vertical-align:-2px;margin:0;color:var(--brand-ink)}
+/* הרווח על השם ולא על האייקון — html2canvas חותך אייקון בעל שוליים */
+.rc-who .ico + .rc-m{margin-inline-start:4px}
+.rc-tag{display:inline-block;margin-inline-start:var(--sp-3);padding:0 5px;border:1px dashed var(--border);border-radius:6px;font-size:var(--fs-1);font-weight:700;color:var(--text-3)}
+.rc-amt{grid-column:3;display:flex;align-items:baseline;justify-content:flex-end;gap:1px;font-size:1.5rem;font-weight:300;line-height:1;color:var(--ok);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc-amt s{text-decoration:none;font-size:.7em}
+.rc-amt i{font-style:normal;font-size:.7em}
+.rc-who ~ :not(.rc-amt,.rc-chev){grid-column:4;grid-row:1/3;align-self:center}
+.rc-chev{grid-column:4;grid-row:1;align-self:end;display:flex;margin-inline-start:-4px;color:var(--text-3)}
+.rc-chev svg{width:7px;height:13px;margin-bottom:3px;overflow:visible}
+.rc-dashed{border:1.5px dashed var(--rc-dash,var(--border));border-radius:var(--r-4);margin:var(--sp-2) 0;padding-inline:var(--sp-4)}
+.rc-muted .rc-amt{color:var(--text-3)}
+/* ── רשת בחירת אמצעי (methodGridHTML) — אחת בגיוס, בשכר לימוד ובקופה: עיגול ובו אייקון, והשם מתחתיו ── */
+.mpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:var(--sp-5) var(--sp-3)}
+.mp{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);background:none;border:0;padding:0;font-family:inherit;font-size:var(--fs-2);font-weight:600;line-height:var(--lh-2);color:var(--text-2);text-align:center;cursor:pointer}
+.mp-ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--card-2);border:1.5px solid var(--border);color:var(--brand-ink);transition:background var(--dur-2),border-color var(--dur-2)}
+.mp-ic .ico,.mp-ic svg{width:22px;height:22px;margin:0}
+.mp-h{margin:var(--sp-6) 0 var(--sp-5);font:inherit;font-size:var(--fs-2);color:var(--text-2)}
+.mp:disabled{opacity:.35;cursor:default}
+.mp.is-on{color:var(--brand-ink);font-weight:800}
+.mp.is-on .mp-ic{background:var(--brand-soft);border-color:var(--brand-fill)}
+.mp:focus-visible{outline:none}
+.mp:focus-visible .mp-ic{outline:2px solid var(--brand-fill);outline-offset:2px}
+/* בחירה בין שתי אפשרויות בחלון — כרטיס גדול לכל אחת: ציור, שם והסבר קצר */
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-5)}
+.pick-t{margin:0 0 var(--sp-5);line-height:1.5}
+.pk{display:flex;flex-direction:column;align-items:center;gap:var(--sp-4);cursor:pointer;text-align:center;background:var(--card-2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:var(--sp-6) var(--sp-5);font:inherit;font-size:var(--fs-4);font-weight:500;color:var(--text);transition:border-color var(--dur-3),background var(--dur-3)}
+.pk small{font-size:var(--fs-2);font-weight:400;color:var(--text-2);line-height:1.4}
+.pk:active{transform:translateY(1px)}
+@media (hover:hover){.pk:hover{border-color:var(--brand-fill);background:var(--brand-soft)}}
+.pi{display:flex;align-items:center;justify-content:center;height:44px;color:var(--brand-ink)}
+.pi svg{width:40px;height:40px;margin:0;display:block}
+/* ── עורך תקופות הפעילות (core/periods.js) — אחד בהנהלה ובשכר לימוד: שורה לכל תקופה — מ · עד · הסרה ── */
+.per-list{display:flex;flex-direction:column;gap:var(--sp-3);margin-bottom:var(--sp-3)}
+/* כל תקופה — כרטיס קטן: התווית קטנה מעל הבורר, והבוררים בגובה מגע מלא */
+.per-row{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);align-items:end;background:var(--card);border:1px solid var(--border);border-radius:var(--r-4);padding:var(--sp-5) var(--sp-4) var(--sp-4)}
+.per-row .per-lbl{display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-4);margin:0;font-size:var(--fs-1);font-weight:600;color:var(--text-3);min-width:0}
+/* סגוליות של שתי מחלקות — גוברת על כללי השדות של האפליקציה (.frm-row select), שנטענים אחרי */
+.per-row .per-lbl select{display:block;width:100%;min-width:0;height:44px;margin:0;border:1.5px solid var(--border);border-radius:var(--r-4);padding:0 var(--sp-4);font:inherit;font-size:var(--fs-3);font-weight:600;background-color:var(--card);color:var(--text)}
+/* ההסרה בפינה, בגובה שורת התוויות בלבד — אינה נוגעת בבורר; שני הבוררים מקבלים את כל הרוחב */
+.per-del{position:absolute;top:var(--sp-3);inset-inline-end:var(--sp-4);border:none;background:color-mix(in srgb,var(--bad) 10%,transparent);color:var(--bad);cursor:pointer;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;padding:0}
+.per-del .ico{width:14px;height:14px}
+.per-add{width:100%;min-height:44px;font:inherit;font-size:var(--fs-3);font-weight:600;border:1.5px dashed var(--border);background:var(--card);color:var(--text-2);cursor:pointer;padding:var(--sp-3);border-radius:var(--r-4)}
+.per-del:focus-visible,.per-add:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+
+/* ── הכניסה, המשתמשים וההתראות (core/gauth.js · core/push.js) — בצבע האפליקציה, דרך האסימונים ── */
+.ga-screen{position:fixed;inset:0;z-index:var(--z-7);background:var(--bg);display:flex;align-items:center;justify-content:center;padding:var(--gutter,24px);color:var(--text)}
+.ga-screen.ga-hidden{display:none}
+/* כניסה באמצע — המסך נשאר אטום, ורק הכפתור חיוור: מאחוריו עומד מסך הפתיחה, וסמלו היה נראה מבעד לשקיפות של .is-busy */
+.ga-screen.is-busy{opacity:1}
+.ga-screen.is-busy :is(.ga-btn,.ga-gsi){opacity:var(--op-4);pointer-events:none}
+.ga-screen .ga-box{width:100%;max-width:360px;background:var(--card);border-radius:20px;padding:32px 24px;text-align:center}
+/* הסמל בכניסה — כמו במסך הפתיחה: הסמל לבדו, בגודל אחד לכל האפליקציות ובצבע האריח; ובערכה הכהה — על ריבוע לבן. */
+.ga-screen .ga-ico{width:104px;height:104px;border-radius:24px;margin:0 auto 10px;display:block}
+@media (prefers-color-scheme:dark){.ga-screen .ga-ico{background:#fff;margin-bottom:16px}}
+.ga-screen .ga-name{font-size:1.35rem;font-weight:800;color:var(--brand-ink);margin-bottom:4px}
+.ga-screen .ga-sub{font-size:.9rem;color:var(--text-2);margin-bottom:22px}
+.ga-screen .ga-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--border);border-radius:999px;background:#fff;color:#1f1f1f;font:inherit;font-weight:600;padding:12px 16px;cursor:pointer}
+.ga-screen .ga-gsi{display:flex;justify-content:center;min-height:0}
+.ga-screen .ga-gsi:empty{display:none}
+.ga-screen .ga-btn svg{width:20px;height:20px}
+.ga-screen .ga-btn[disabled]{opacity:.6;cursor:default}
+.ga-screen .ga-err{margin-top:14px;font-size:.88rem;color:var(--bad);line-height:1.5;min-height:1.2em}
+.ga-screen .ga-ask p{margin:4px 0 14px;font-size:.9rem;line-height:1.5;color:var(--text-2)}
+.ga-screen .ga-wa{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;background:var(--brand-fill);color:var(--on-brand);font-weight:600;padding:12px 16px;text-decoration:none}
+.ga-screen .ga-wa svg{width:20px;height:20px}
+.ga-sec{font-size:.8rem;font-weight:700;color:var(--text-2);margin-bottom:var(--sp-3)}
+.ga-card .ga-me{display:flex;align-items:center;gap:var(--sp-4);padding-bottom:var(--sp-5);margin-bottom:var(--sp-3);border-bottom:1px solid var(--border)}
+.ga-av{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--brand-soft);color:var(--brand-ink);font-weight:800;font-size:1rem}
+.ga-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ga-who b{font-weight:700;color:var(--text)}
+.ga-who small{color:var(--text-2);direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ga-role{flex:none;font-size:.78rem;font-weight:700;color:var(--brand-ink);background:var(--brand-soft);border-radius:999px;padding:3px 10px}
+.ga-rows{display:flex;flex-direction:column}
+.ga-row{display:flex;align-items:center;gap:var(--sp-4);width:100%;min-height:52px;padding:var(--sp-3) 0;background:none;border:0;border-bottom:1px solid var(--border);font:inherit;color:var(--text);text-align:right;cursor:pointer}
+.ga-row:last-child{border-bottom:0}
+.ga-ri{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--brand-soft);color:var(--brand-ink)}
+.ga-ri svg{width:18px;height:18px}
+.ga-rl{flex:1;font-weight:600}
+.ga-chev{flex:none;width:8px;height:8px;border-left:2px solid var(--text-3);border-bottom:2px solid var(--text-3);transform:rotate(45deg);margin-inline-end:4px}
+.ga-row.is-out .ga-ri{background:var(--bad-soft,var(--brand-soft));color:var(--bad)}
+.ga-row.is-out .ga-rl{color:var(--bad)}
+.ga-row:active{opacity:.7}
+/* מספר הגרסה — שורה עדינה וממורכזת בתחתית מסך ההגדרות */
+.app-ver{margin:var(--sp-5) 0 var(--sp-3);text-align:center;font-size:.78rem;color:var(--text-3);letter-spacing:.01em}
+.ga-list{display:flex;flex-direction:column;gap:var(--sp-3)}
+.ga-empty{color:var(--text-2);text-align:center;padding:var(--sp-6)}
+/* מספר המשתמשים — בשורת הכותרת, בקצה שליד ✕ */
+.sheet-hd h3:has(.ga-cnt){flex:1;display:flex;align-items:center}
+.ga-cnt{margin-inline-start:auto;min-width:34px;padding:4px 10px 2.5px;border-radius:999px;background:var(--brand-soft);color:var(--brand-ink);font:700 1rem/1.5 Heebo,sans-serif;font-variant-numeric:tabular-nums;text-align:center}
+.ga-cnt:empty{display:none}
+.ga-ur{display:flex;align-items:center;gap:var(--sp-4);width:100%;text-align:right;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:var(--sp-4) var(--sp-5);font:inherit;color:var(--text);cursor:pointer}
+.ga-ur.is-off{opacity:.55}
+.ga-ur-n{flex:1;display:flex;flex-direction:column;min-width:0}
+.ga-ur-n small{color:var(--text-2);direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis}
+.ga-ur-r{font-size:.8rem;font-weight:600;color:var(--brand-ink);background:var(--brand-soft);border-radius:999px;padding:2px 10px}
+/* הפעמון — ריק: סומן ועוד לא הפעיל; מלא בצבע האפליקציה: הפעיל במכשיר אחד לפחות, והמספר — כשיש יותר */
+.ga-bell{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;color:var(--text-3)}
+.ga-bell svg{width:18px;height:18px}
+.ga-bell.is-on{color:var(--brand-ink)}
+.ga-bell.is-on svg{fill:currentColor}
+.modal-body .ga-sw{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-5);padding:var(--sp-4) var(--sp-5);margin:var(--sp-4) 0;border:1px solid var(--border);border-radius:14px;font-weight:600;color:var(--text);cursor:pointer}
+.modal-body .ga-sw span{display:inline-flex;align-items:center;gap:var(--sp-4)}
+.modal-body .ga-sw svg{width:18px;height:18px;color:var(--brand-ink)}
+.modal-body input.ga-swi{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:42px;height:24px;margin:0;padding:0;border:0;border-radius:999px;background:var(--border);cursor:pointer;transition:background .15s}
+.modal-body input.ga-swi::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:right .15s}
+.modal-body input.ga-swi:checked{background:var(--brand-fill)}
+.modal-body input.ga-swi:checked::after{right:21px}
+.modal-body input.ga-swi:disabled{opacity:.5;cursor:default}
+.ga-err2{color:var(--bad);font-size:.88rem;min-height:1.2em;margin-top:var(--sp-3)}
+/* טופס המשתמש — תווית מעל כל שדה, והשדות בצורה אחת בכל האפליקציות: רוחב מלא, מסגרת דקה, פינות, ומיקוד בצבע האפליקציה */
+.ga-form{display:flex;flex-direction:column}
+.ga-form>label:not(.ga-sw){font-size:.85rem;font-weight:700;color:var(--text-2);margin:var(--sp-4) 0 var(--sp-2)}
+.ga-form>label:not(.ga-sw):first-of-type{margin-top:0}
+.ga-form>input:not([type=hidden]),.ga-form>select{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;color:var(--text);background:var(--card);
+  border:1px solid var(--border);border-radius:12px;padding:11px 14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.ga-form>input[dir=ltr]{text-align:left}
+.ga-form>input:focus,.ga-form>select:focus{border-color:var(--brand-ink);box-shadow:0 0 0 3px var(--brand-soft)}
+.ga-form>select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-left:34px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--text-3) 50%),linear-gradient(135deg,var(--text-3) 50%,transparent 50%);
+  background-position:14px calc(50% - 2px),19px calc(50% - 2px);background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.ga-form>select:disabled{opacity:.6;cursor:default}
+.ga-form .ga-sw{margin-top:var(--sp-5)}
+.push-st-l{font-family:Heebo,sans-serif;display:inline-flex;align-items:center;flex:none;font-size:.78rem;font-weight:700;line-height:1;color:var(--text-2);background:var(--card-2,var(--border));border-radius:999px;padding:5px 11px;margin-inline-start:var(--sp-3);vertical-align:middle}
+.push-st-l.is-on{color:var(--brand-ink);background:var(--brand-soft)}
+.push-st-l.is-bad{color:var(--bad);background:var(--bad-soft,var(--card-2))}
+.push-st p{margin:0 0 var(--sp-4);color:var(--text-2);line-height:1.6}
+.push-st .push-fix{color:var(--text)}
+.ga-row.is-pri .ga-ri{background:var(--brand-fill);color:var(--on-brand,#fff)}
+.ga-row.is-pri .ga-rl{color:var(--brand-ink)}
+.veil-modal .sheet-ft:empty{display:none}
+/* הכרטיס שמזמין להפעיל — צף מעל שורת הניווט, פעם אחת בכל מכשיר: אייקון · כותרת ושאלה, ומתחתם «לא עכשיו» כקישור ו«הפעלה» כגלולה */
+/* כרטיס ההתראות — הצעה לפעולה, באותה צורה כמו באנר העדכון; ויושב מעליו, כדי ששניהם ייראו */
+.offer.push-prompt{bottom:calc(var(--toast-bottom) + env(safe-area-inset-bottom) + 64px);z-index:var(--z-7)}
+
+/* כפתורי החלון של הליבה — אייקון ותווית בשורה אחת, ממורכזים ובמרווח; והראשי בצבע האפליקציה, כמו «אישור» בחלון השאלה */
+.veil-modal .sheet-ft button{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-3)}
+.veil-modal .sheet-ft button svg{flex:none;width:18px;height:18px;margin:0}
+.veil-modal .sheet-ft .ga-pri{background:var(--brand-fill);color:var(--on-brand);border-color:var(--brand-fill)}
+.ga-empty .view-spin{display:inline-block}
+/* פס הגלילה שומר את מקומו גם במסך קצר — אחרת הוא מופיע ונעלם בין המסכים, והכותרת ושורת הניווט קופצות לצד */
+html{scrollbar-gutter:stable}
+/* חלונות הליבה (החשבון, המשתמשים, ההתראות) — הכפתורים בשורה וברוחב התוכן, גם באפליקציה שבה כפתורי החלון נפרשים לכל הרוחב */
+.veil-modal .sheet-ft:has(.ga-pri){flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:var(--sp-4)}
+.veil-modal .sheet-ft:has(.ga-pri) .btn{width:auto;flex:0 0 auto;min-height:40px;padding:var(--sp-3) var(--sp-6);border-radius:999px;font-weight:700}
+.veil-modal .sheet-ft:has(.ga-pri) .btn.out{background:transparent;color:var(--brand-ink);border:1.5px solid var(--brand-fill)}
+.veil-modal .sheet-ft:has(.ga-users-add){justify-content:stretch}
+.veil-modal .sheet-ft .ga-users-add{flex:1 1 auto}
+/* ספינר ההמתנה של כפתור שכותב — בצבע הכפתור עצמו */
+.busy-spin{display:inline-block;width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-top-color:transparent;opacity:.85;animation:view-spin .8s linear infinite;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){.busy-spin{animation-duration:2.4s}}
+/* ── בורר התאריך הכפול (core/datepair.js) — לועזי ועברי, שלושה גלגלים; הצבעים — אסימוני האפליקציה ── */
+.dp-row{display:flex;align-items:center;gap:var(--sp-3)}
+.dp-trg{flex:1;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);width:100%;cursor:pointer;
+  background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm,12px);
+  padding:var(--sp-4) var(--sp-5);font-family:inherit;font-size:var(--fs-4,1rem);min-height:44px;text-align:start}
+.dp-trg .ico{width:20px;height:20px;color:var(--text-2);flex:none}
+.dp-ph{color:var(--text-3)}
+.dp-clr{flex:none;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);cursor:pointer}
+.dp-clr .ico{width:16px;height:16px}
+.dp-clr[hidden]{display:none}
+.dp-sys{position:fixed;inset-inline-start:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+/* חלון הבורר — שלושה גלגלים, והנבחר בין שני קווים; המידות — כמו באפליקציה של בנק */
+.dpk,.stx{position:fixed;inset:0;z-index:var(--z-7);display:grid;place-items:center;background:rgba(0,0,0,.6);animation:dpkIn .14s linear}
+.is-gone{pointer-events:none}@media (prefers-reduced-motion:no-preference){.is-gone{animation:goneOut .15s linear forwards}.steps.is-gone{animation:stShut .1s linear forwards}.steps{animation:stOpen .25s ease-out}}
+@keyframes goneOut{to{opacity:0}}@keyframes stShut{to{transform:scale(.96);opacity:0}}@keyframes stOpen{from{transform:scale(.96);opacity:0}}
+@keyframes dpkIn{from{opacity:0}}
+.dpk-box{width:242px;height:260px;padding:17px 12px 0;border-radius:2px;background:var(--card);color:var(--text);box-shadow:0 11px 28px rgba(0,0,0,.35);font-family:Heebo,sans-serif}
+.dpk-cols{display:flex;gap:16px}
+.dpk-w{position:relative;flex:1;min-width:0;height:174px}
+.dpk-w::before,.dpk-w::after{content:"";position:absolute;inset-inline:0;top:62px;height:2px;background:var(--text-3);pointer-events:none}.dpk-w::after{top:110px}
+.dpk-col{height:174px;padding-block:58px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;outline:none;box-sizing:border-box}
+.dpk-col::-webkit-scrollbar{display:none}
+.dpk-it{height:58px;line-height:58px;text-align:center;scroll-snap-align:center;font-size:18px;color:var(--text-3);white-space:nowrap;cursor:pointer;user-select:none}
+.dpk-it.on{color:var(--text)}
+.dpk.is-h .dpk-w:first-child{flex:.7}.dpk.is-h .dpk-w:last-child{flex:1.3}
+.dpk-ft{display:flex;justify-content:flex-end;gap:7px;margin:24px 0 0;padding-inline-end:2px}
+.dpk-ft button{min-height:36px;padding:0 8px;border:0;background:none;font:400 17.5px/1 Heebo,sans-serif;color:#24bafc;cursor:pointer}
+
+/* שדה סכום (data-amt) — ₪ בקצה השדה, אחרי הסכום: התו עצמו בגופן המערכת, בתוך ציור — כדי שלא יזוז עם הטקסט */
+input[data-amt]{padding-inline-end:2.2em;background-repeat:no-repeat;background-size:1em;background-position:left .85em center;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ctext x='10' y='15.5' text-anchor='middle' font-family='Arial,Segoe UI,Roboto,Helvetica,sans-serif' font-size='17' fill='%238a8798'%3E%E2%82%AA%3C/text%3E%3C/svg%3E")}
+[dir=ltr] input[data-amt]{background-position:right .85em center}
+/* בורר — חץ קווי אחד בכל האפליקציות, במרחק קבוע מהקצה ובמקום שמור לו: החץ של המערכת נראה אחרת בכל מכשיר,
+   ונצמד לקצה כשהאפליקציה מקטינה את המרווח. !important — כלל של אפליקציה (רקע מלא, מרווח מקוצר) אינו מוחק אותו. */
+select:not([multiple]):not([size]){min-width:0;max-width:100%;-webkit-appearance:none!important;appearance:none!important;padding-inline-end:36px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8798' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-size:16px!important;background-position:left 12px center!important}
+[dir=ltr] select:not([multiple]):not([size]){background-position:right 12px center!important}
+
+/* טקסט חופשי עם הדגשה וקו תחתון (core/rich.js) — השדה נראה כשדה של האפליקציה (`inp`), והטקסט הממלא מ-data-ph */
+.rich{display:block;min-height:4.8em;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;text-align:start;outline:none}
+.rich:empty::before{content:attr(data-ph);color:var(--text-3);pointer-events:none}
+.rich b{font-weight:700}
+.rich-box{position:relative}
+.rich-bar{position:absolute;inset-inline-end:0;bottom:calc(100% + 4px);display:none;gap:4px;z-index:2}
+.rich-box:focus-within .rich-bar{display:flex}
+.rich-cmd{width:30px;height:28px;padding:0;border:1px solid var(--border,#d6dbe3);border-radius:8px;background:var(--card,#fff);color:var(--text,#1e2633);font:inherit;font-size:15px;line-height:1;cursor:pointer}
+.rich-cmd.on{background:var(--brand-soft,#e3eef0);border-color:var(--brand-fill,#1e6f78)}
+
+/* ── רישום בשלבים (core/steps.js) — מסך מלא, כמו העברה באפליקציה של בנק ──
+   האפליקציה קובעת את הצבעים במשתנים --st-*; בלעדיהם — צבע האפליקציה, הכרטיס והדיו שלה. */
+.steps{font-family:var(--st-ff);--st-h:100dvh;--st-bg:var(--brand-fill);--st-ink:var(--on-brand);--st-page:var(--card);--st-tint:color-mix(in srgb,var(--text) 4%,var(--st-page));--st-line:color-mix(in srgb,var(--text) 71%,var(--st-page));--st-val:color-mix(in srgb,var(--text) 82%,var(--st-page));--st-arrow:var(--st-bg);
+  --st-ok:var(--ok);--st-on-ok:var(--card);
+  position:fixed;inset:0 0 auto;height:var(--st-h);z-index:var(--z-3);background:var(--st-page);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+.steps-in{width:100%;max-width:606px;margin:0 auto;padding-inline:29px}
+/* הכותרת והכפתור הראשי — מעבר גוונים סביב צבע אחד (--st-g), כמו בבנק: בהיר בימין וכהה בשמאל; --st-hs — כמה הגוון זז לכל צד. הכפתור — בצבע הפעולה של האפליקציה (--st-act), ובלעדיו בצבע הכותרת. דפדפן ישן — צבע אחד. */
+.steps{--st-hs:12}
+.steps-hd{--st-g:var(--st-bg)}
+:is(.steps-ft,.steps-ends) .btn{--st-g:var(--st-act,var(--st-bg));color:var(--st-on-act,var(--st-ink))}
+.steps-hd,:is(.steps-ft,.steps-ends) .btn{background:var(--st-g)}
+@supports (color:oklch(from red l c h)){.steps-hd,:is(.steps-ft,.steps-ends) .btn{background:linear-gradient(to left,oklch(from var(--st-g) calc(l + .085) calc(c*1.05) calc(h - var(--st-hs))),oklch(from var(--st-g) calc(l + .01) c h) 50%,oklch(from var(--st-g) calc(l - .055) c calc(h + var(--st-hs)*1.15)))}}
+.steps-hd{flex:none;color:var(--st-ink);padding:calc(28px + env(safe-area-inset-top)) 0 9.5px}
+.steps-hd .steps-in{padding-inline:26px;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;row-gap:17px}
+.steps-ib{width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;background:none;color:inherit;border-radius:50%;cursor:pointer}
+.steps-ib .ico{width:23.5px;height:23.5px;stroke-width:2;margin:0}
+.steps-ib:first-child{margin-inline-start:-10.75px}.steps-ib:first-child[hidden]{display:grid;visibility:hidden}.steps-ib:nth-child(3){justify-self:end;margin-inline-end:-6.25px}
+.steps-ib:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.steps-t{text-align:center;padding-top:3.5px;min-width:0;height:40px;display:flex;flex-direction:column;justify-content:center}
+.steps-t h2{margin:0;color:inherit;font-family:var(--st-ff);font-size:19.6px;font-weight:530;letter-spacing:.25px;line-height:22px}
+.steps-t p{position:relative;top:-.5px;margin:0;font-size:11.8px;font-weight:600;letter-spacing:.3px;line-height:15px;overflow-wrap:anywhere}
+.steps-bar{grid-column:1/-1;height:2px;margin-inline:18px;background:color-mix(in srgb,#000 16%,transparent)}
+.steps-bar i{--p:0%;display:block;width:var(--p);height:100%;background:currentColor;}
+@media (prefers-reduced-motion:no-preference){.steps-bar i{transition:width .45s ease-in-out}}
+.steps-pg{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+/* המעבר — העמוד החדש נכנס מצד אחד, והקודם יוצא מהצד השני; בלי תנועה — כשהמכשיר ביקש */
+.steps-pg.is-out{position:absolute;inset-inline:0;bottom:0;background:var(--st-page);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.steps-pg.is-out{display:none}}
+@media (prefers-reduced-motion:no-preference){.steps{--st-go:.2s cubic-bezier(.25,.7,.4,1)}.steps-pg.is-fwd{animation:stepL var(--st-go)}.steps-pg.is-back{animation:stepR var(--st-go)}
+  .steps-pg.to-r{animation:stepOutR var(--st-go) forwards}.steps-pg.to-l{animation:stepOutL var(--st-go) forwards}}
+@keyframes stepL{from{transform:translateX(-100%)}}
+@keyframes stepR{from{transform:translateX(100%)}}@keyframes stepOutR{to{transform:translateX(100%)}}@keyframes stepOutL{to{transform:translateX(-100%)}}
+.steps-chips{flex:none;background:var(--st-tint);border-bottom:1px solid var(--border)}
+.steps-chips .steps-in{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:14px 21.5px}
+.steps-chips .steps-in::-webkit-scrollbar{display:none}
+.steps-chip{position:relative;flex:none;min-width:102px;max-width:180px;min-height:35.5px;padding:0 14px;overflow:clip;overflow-clip-margin:16px;border:1px solid var(--border);border-radius:999px;background:var(--st-page);color:var(--brand-ink);
+  font:inherit;font-size:12.6px;font-weight:480;padding-top:2px;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+.steps-chip.is-fixed{display:grid;place-items:center;cursor:default}
+.steps-chip:not(:last-child)::after{content:"";position:absolute;inset-inline-end:-15px;top:50%;width:14px;height:1px;background:var(--border)}
+.steps-chip:not(.is-new){z-index:1}
+@media (prefers-reduced-motion:no-preference){.steps-chip+.steps-chip.is-new{animation:chipIn .22s ease-out .64s backwards,chipTx .27s linear .68s backwards}}
+@keyframes chipIn{from{transform:translateX(calc(100% + 14px))}}@keyframes chipTx{from{color:transparent}}
+.steps-chips{padding-bottom:2px}.steps-chips+.steps-q.steps-q{padding-block:25.5px}.steps-chips~.steps-bd{padding-top:28.5px}
+.steps-q{flex:none;background:var(--st-tint);padding:25.5px 26px}
+.steps-q h3{position:relative;top:-.5px;margin:0 auto;max-width:18em;text-align:center;font-family:var(--st-ff);font-size:23.8px;font-weight:255;line-height:26px;color:var(--text-2);text-wrap:balance}
+.steps-bd{flex:1 0 auto;padding-block:30px 20px}
+.steps-ft{flex:none;position:sticky;bottom:0;z-index:1;display:flex;justify-content:center;padding:26px 26px calc(20px + env(safe-area-inset-bottom));pointer-events:none;
+  background:linear-gradient(transparent,var(--st-page) 60%)}
+.steps-ft.is-end{position:static;background:none;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+/* באישור הכפתור צף, ומה שנגלל מתחתיו דהוי ולא נעלם */
+.steps-bd.is-sum+.steps-ft{background:none;padding-bottom:calc(37px + env(safe-area-inset-bottom))}.steps-bd.is-sum+.steps-ft::before{content:"";position:absolute;inset:-18px 0 0;z-index:-1;background:linear-gradient(transparent,color-mix(in srgb,var(--st-page) 69%,transparent) 9px)}
+.steps-ft .btn,.steps-ends .btn{pointer-events:auto;border:0;width:auto;min-width:193.5px;min-height:43.5px;justify-content:center;border-radius:999px;padding:2.5px 26px 0;font-size:14.5px;font-weight:570;letter-spacing:.3px}
+/* השדה — התווית קטנה מעל, הערך גדול, וקו; ריק — התווית בתוכו; חסר — הקו והכיתוב באדום */
+.steps :is(.sf,.fld:not(.chk)):not([hidden]){display:block;position:relative;margin:0 0 40px}
+.steps.steps .sf:has(>.sf-h){margin-bottom:25px}
+.steps.steps .sf:not(:has(>.sf-h)):has(+.sf,+.f2){margin-bottom:49px}
+.steps.steps .sf:has(+input+.dp-fld),.steps.steps .dp-fld.fld:not(:last-child){margin-bottom:49px}
+.steps .f2:has(+.sf)>.fld.fld{margin-bottom:43px}
+.steps.steps .dp-fld.fld:last-child{margin-bottom:1.5px}
+
+.steps.steps.steps .f2 .fld:not(.chk)>input.inp{height:27px;min-height:27px}
+.steps.steps.steps .dp-fld .dp-trg{font-size:var(--st-v);font-weight:var(--st-wv);line-height:23px;padding-top:4px}.steps .dp-fld>label{position:relative;top:1px}.steps.steps .dp-trg .ico{margin-top:-11px}
+.steps-bd>.sf.sf.sf:last-child{margin-bottom:4px}.steps-bd>.sf.sf.sf:last-child:has(>.sf-h){margin-bottom:-21.5px}
+.steps.steps .sf:has(>.sf-h):has(>.sf-date){margin-bottom:24px}.steps.steps .dp-fld.fld:has(+.sf-h){margin-bottom:0}.steps-bd>.dp-fld+.sf-h:not(:last-child){margin-bottom:25px}.steps-bd>.sf-h:last-child{margin-bottom:-21.5px}
+.steps .f2:has(+.chk)>.fld.fld{margin-bottom:22px}
+.steps :is(.sf,.fld:not(.chk))>span:first-child,.steps .dp-fld>label{display:block;margin:0;font-size:var(--st-s);font-weight:var(--st-wt);line-height:18px;color:var(--text-2)}
+.steps :is(.sf,.fld:not(.chk)) :is(input:not([type=checkbox],[type=hidden]),select,.dp-trg){width:100%;min-height:28px;border:0;border-bottom:.5px solid var(--st-line);border-radius:0;box-shadow:none;background-color:transparent;
+  color:var(--st-val);font-family:var(--st-ff);font-size:var(--st-v);font-weight:var(--st-wv);line-height:26px;padding:0;outline:none}
+.steps.steps :is(.sf,.fld:not(.chk)) :is(input,select,.dp-trg):is(:focus,:focus-visible){border-color:var(--st-line);box-shadow:none;outline:none}
+
+@media (prefers-reduced-motion:no-preference){.steps .sf>span:first-child{transition:transform .06s linear,font-size .06s linear}}
+.steps .sf:has(>input[placeholder=" "]:placeholder-shown:is([readonly],:not(:focus)))>span:first-child{font-size:var(--st-v);font-weight:var(--st-wv);transform:translateY(23.5px);pointer-events:none}
+.steps .sf>input[placeholder=" "]{padding-inline-end:26px;caret-color:var(--brand-ink)}.steps .sf-amt input{caret-color:var(--brand-ink)}
+.sf-xt.sf-xt{position:absolute;inset-inline-end:0;top:21.5px;margin:0}.sf>input:placeholder-shown~.sf-xt{visibility:hidden}
+.sf-h{position:relative;top:.5px;display:block;margin-top:8px;font-size:var(--st-s);font-weight:var(--st-wt);line-height:17px;color:var(--text-2)}
+.steps .sf-amt,.steps .sf-date{display:flex;align-items:center;position:relative;border-bottom:.5px solid var(--st-line);height:27px;padding-top:3px}
+.steps.steps :is(.sf,.fld) select{border-bottom-width:1px}
+.steps .sf .sf-amt input[data-amt],.steps .fld .sf-amt input[data-amt]{flex:1;min-width:0;border:0;box-shadow:none;font-size:var(--st-v);font-weight:var(--st-wv);color:var(--st-val);background-size:.7em;padding-inline:0 1em;font-variant-numeric:tabular-nums}
+@supports (field-sizing:content){.steps .sf .sf-amt input[data-amt],.steps .fld .sf-amt input[data-amt]{flex:none;width:auto;max-width:calc(100% - 34px);field-sizing:content;padding-inline:0;background-image:none}}
+.sf-nis{display:none;font:500 14.8px/1 var(--st-ff);color:var(--st-val);align-self:flex-end;margin-bottom:2.5px}
+@supports (field-sizing:content){.sf-nis{display:block}}
+.sf-x{margin-inline-start:auto;flex:none;width:17px;height:17px;margin-top:-9px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--text) 11%,transparent);color:var(--text-2);cursor:pointer}
+.sf-x .ico{width:13.7px;height:13.7px;margin:0;stroke-width:2.3}
+.sf-amt:has(input[readonly]) .sf-x{visibility:hidden}.sf-amt input::placeholder{color:var(--st-val);opacity:1}
+.sf-date b{flex:1;font-size:var(--st-v);font-weight:var(--st-wv);line-height:23px;color:var(--st-val);font-variant-numeric:tabular-nums}.sf-date b.is-none{color:var(--text-3);font-weight:400}
+.sf-date>.ico,.steps .dp-trg .ico{width:24px;height:24px;margin:-12px 0 -6px;margin-inline-end:3px;color:var(--st-arrow);stroke-width:1}
+@media (prefers-color-scheme:dark){.steps{--st-arrow:var(--brand-ink)}}
+.steps-bar.is-off{visibility:hidden}
+.steps-bd>.steps-h:has(+input){margin-bottom:12px}
+.steps-del{display:block;margin:10px auto 0;min-height:44px;padding:0 20px;border:0;background:none;font:500 14.5px/1 var(--st-ff);color:var(--bad);cursor:pointer}
+/* ההצעות שמתחת לשדה שם — במידות ובמקום של הבנק: שתי שורות, צל, ופס גלילה דק בצד השם */
+.sf-sug{position:absolute;z-index:2;top:calc(100% + 16px);inset-inline:17px -12px;background:var(--st-page);border-radius:2px;box-shadow:0 1px 6px rgba(0,0,0,.28)}
+.sf-sug>div{max-height:139px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.sf-sug>div::-webkit-scrollbar{display:none}
+.sf-sug>i{position:absolute;top:0;inset-inline-start:0;width:4.5px;background:rgba(127,127,127,.55);opacity:0;transition:opacity .25s linear}.sf-sug>i.is-on{opacity:1;transition:none}
+.sf-sug button{display:flex;align-items:center;gap:31px;width:calc(100% - 26px);height:71px;margin:0 13px;padding:0 3px;border:0;border-bottom:1px solid var(--border);background:none;font:400 15px/20px var(--st-ff);color:var(--st-val);text-align:start;cursor:pointer}
+.sf-sug button:last-child{border:0}.sf-sug span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sf-sug small{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+/* שדה בחירה וחלון הבחירה — כמו בחירת בנק */
+.steps .sf-sel input{cursor:pointer;padding-inline-end:26px}.steps.steps .sf-sel:has(>.sf-ic:not(:empty)) input{height:50px;padding-block:5px 0;padding-inline-start:47px;text-overflow:ellipsis}.sf-sel:has(>.sf-ic:not(:empty))>.ico.ico{top:36px}
+.sf-ic{position:absolute;inset-inline-start:0;top:26px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:500 13px/1 var(--st-ff);background:var(--brand-soft);color:var(--brand-ink)}.sf-ic:empty{display:none}.sf-ic .ico,.stw-ls i .ico{width:20px;height:20px;margin:0}
+.sf-sel>.ico{position:absolute;inset-inline-end:-6px;top:15px;width:22px;height:22px;margin:0;color:var(--st-arrow);stroke-width:2.3;pointer-events:none}
+.stw{position:fixed;inset:0;z-index:var(--z-7);background:rgba(0,0,0,.6);animation:dpkIn .15s linear}
+.stw-box{position:absolute;inset:calc(10px + env(safe-area-inset-top)) 0 10px;width:calc(100% - 18px);max-width:606px;margin:auto;display:flex;flex-direction:column;background:var(--st-page);box-sizing:border-box;padding:0 29px 60px}
+.stw-box h3{flex:none;margin:46px 0 31.5px;text-align:center;font:300 23px/26px var(--st-ff);color:var(--text-2)}
+.stw-box .stx-x{left:15.5px;right:auto;top:9px}.stw-ls{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--border)}
+.stw-ls button{display:flex;align-items:center;gap:16px;width:100%;height:60.5px;padding:0;border:0;border-bottom:1px solid var(--border);background:none;font:300 16px/20px var(--st-ff);color:var(--text-2);text-align:start;cursor:pointer}.stw-ls button:last-child{border:0}
+.stw-ls i{flex:none;width:35px;height:35px;border-radius:50%;display:grid;place-items:center;font:500 13px/1 var(--st-ff);background:var(--brand-soft);color:var(--brand-ink)}.stw-ls [aria-current]{font-weight:600;color:var(--text)}.stw-ls span{min-width:0;overflow-wrap:anywhere}
+/* יציאה באמצע רישום */
+.stx-box{position:relative;width:min(373.5px,calc(100% - 53px));height:415.5px;border-radius:2px;background:var(--st-page);text-align:center;animation:stxIn .22s ease-in-out}
+@keyframes stxIn{from{transform:scale(.2);opacity:0}}
+.stx-x{position:absolute;inset-inline-end:7px;top:7px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--text-2);cursor:pointer}
+.stx-x .ico{width:27px;height:27px;margin:0;stroke-width:1.3}
+.stx-box>svg{display:block;width:126px;height:139px;margin:0 auto;padding-top:59.5px;box-sizing:content-box}
+.stx-box p{margin:31px 25px 0;padding-top:23px;border-top:1px solid var(--border);font-size:18px;line-height:20px;color:var(--text-2)}
+.stx-b{display:flex;justify-content:center;gap:19px;margin-top:46px}
+.stx-b button{width:116.5px;height:33.5px;padding:0;border:1px solid var(--brand-ink);border-radius:99px;background:none;font:400 14.5px/1 var(--st-ff);color:var(--brand-ink);cursor:pointer}
+.a-bg{fill:var(--brand-soft)}.a-pg{fill:var(--st-page);stroke:var(--brand-ink);stroke-width:2}.a-ln,.a-ok,.a-no{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.a-ln{stroke:var(--border)}.a-ok{stroke:var(--brand-ink)}.a-no{stroke:var(--text-3);stroke-dasharray:2.5 3.4;stroke-width:1.8}
+.a-pen{fill:var(--st-bg)}.a-tip{fill:var(--border)}.a-cap{fill:var(--text-3)}
+.steps [hidden]:not(.steps-ib){display:none}
+.steps .f2>*{min-width:0}.steps .f2 .sf-date>.ico{width:24px;height:24px}
+.sf-db{position:absolute;inset:0;width:100%;padding:0;border:0;background:none;cursor:pointer}
+.sf-err{margin:8px 0 0;font-size:var(--st-s);line-height:17px;font-weight:500;color:var(--bad)}.is-bad>.sf-h{display:none}
+.steps .is-bad:not(:has(>.sf-h),.f2>*)>.sf-err{position:absolute;inset-inline:0;top:100%}
+.steps.steps.steps .is-bad :is(input,select,.dp-trg,.sf-amt,.sf-date){border-bottom-color:var(--bad)}
+.steps .fld.chk{min-height:44px;margin:0 0 14px;gap:8px}.steps .fld.chk input{margin:0}.steps .fld.chk>span{font-size:var(--st-s);font-weight:var(--st-wt);color:var(--st-val)}
+.steps .hint{font-size:var(--st-s);font-weight:var(--st-wt);line-height:1.5;color:var(--text-2)}
+.steps .mpick{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:24px 6px;margin:-2.5px 0 26px}
+.steps .mp{gap:8.5px;font-size:var(--st-s);line-height:15px;font-weight:var(--st-wt);color:var(--brand-ink)}.steps .mp-h{margin:28px 0 16px;font-size:var(--st-s);line-height:18px;font-weight:var(--st-wt)}.steps .mp-ic{width:50.5px;height:50.5px;background:none;border-color:var(--brand-ink)}.steps .mp-ic .ico{width:23px;height:23px}
+.steps .mp.is-on .mp-ic{background:var(--st-bg);border-color:var(--st-bg);color:var(--st-ink)}
+.steps-faces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:-4px -22px 21.5px}
+.steps-faces button{display:flex;flex-direction:column;align-items:center;gap:8.5px;padding:0;border:0;background:none;font:inherit;font-size:var(--st-s);font-weight:var(--st-wt);line-height:15px;color:var(--brand-ink);cursor:pointer;min-width:0}
+.steps-faces i{width:50.5px;height:50.5px;border-radius:50%;border:1.5px solid var(--brand-ink);display:grid;place-items:center;padding-top:2px;font-style:normal;font-size:16px;font-weight:300}
+.steps-faces span{display:-webkit-box;min-height:30px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:80px;text-align:center;overflow-wrap:break-word}
+.steps-h{margin:24px 0 0;font-size:var(--st-s);font-weight:var(--st-wt);color:var(--text-2)}
+.steps-row{display:block;width:100%;padding:0 0 15px;margin-bottom:25px;border:0;border-bottom:1px solid var(--border);background:none;font:inherit;color:var(--text);text-align:start;cursor:pointer}
+.steps-row.is-fixed{cursor:default}.steps-row small{display:block;font-size:var(--st-s);font-weight:var(--st-wt);line-height:18px;color:var(--text-2)}
+.steps-chips~.steps-bd.is-sum{padding-top:37px}.steps-q.is-sum h3{max-width:11.6em;top:0;letter-spacing:-.76px;line-height:25.5px;text-wrap:wrap}.stx{outline:none}
+.steps-row b{--st-ff:"Heebo Steps B",Heebo,sans-serif;font-family:var(--st-ff)}.steps-row b i{font:500 1.06em/1 var(--st-ff)}
+.steps-row b{display:block;font-size:20.7px;font-weight:var(--st-wv);line-height:26px;color:var(--st-val);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.steps :is(.steps-row,.steps-chip,.steps-faces button,.steps-end):focus-visible{outline:2px solid var(--brand-ink);outline-offset:-2px}
+.steps-done{align-items:center;justify-content:safe center;gap:12px;text-align:center;padding:26px 26px calc(26px + env(safe-area-inset-bottom))}
+.steps-ok{width:84px;height:84px;display:grid;place-items:center;border-radius:50%;background:var(--st-ok);color:var(--st-on-ok);animation:stepOk var(--dur-5) var(--ease)}
+.steps-ok .ico{width:84px;height:84px;margin:0;stroke-width:1.3}.steps-ok .ico circle{display:none}
+@keyframes stepOk{from{transform:scale(.4);opacity:0}}
+.steps-done h2{margin:0;font-family:var(--st-ff);font-size:23px;font-weight:300;color:var(--text-2)}
+.steps-big{font-size:38px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
+.steps-done p{margin:0;font-size:16px;color:var(--text-2);overflow-wrap:anywhere}
+.steps-ends{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:26px}
+.steps-end{min-height:44px;padding:0 24px;border:0;background:none;font:inherit;font-size:15px;font-weight:500;color:var(--brand-ink);cursor:pointer}
+@media (orientation:landscape) and (max-height:480px){.steps{overflow-y:auto}.steps-pg{flex:none;overflow:visible}}

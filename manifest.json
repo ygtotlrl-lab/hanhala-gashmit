@@ -1,0 +1,20 @@
+{
+  "//": "נוצר מהתצורה — app.config.js, ב-node tools/gen-app.mjs: אין לערוך ביד",
+  "name": "הנהלה גשמית",
+  "short_name": "הנהלה גשמית",
+  "description": "ההנהלה הגשמית של הישיבה — גיוס ומשכורות.",
+  "id": "/hanhala-gashmit/",
+  "start_url": "./index.html",
+  "scope": "/hanhala-gashmit/",
+  "display": "standalone",
+  "background_color": "#f8f4f3",
+  "theme_color": "#A3161B",
+  "lang": "he",
+  "dir": "rtl",
+  "orientation": "any",
+  "icons": [
+    { "src": "icons/icon-192.24f822b6.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.b25aca50.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.676c9474.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

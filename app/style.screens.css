@@ -1,0 +1,586 @@
+/* app/style.screens.css — המשך app/style.css: הפרקים שאחריו, באותו סדר */
+/* ── תכנית ── */
+/* ── משימות ── */
+.stage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-4);margin-bottom:var(--sp-6)}
+.stage-card{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);cursor:pointer;text-align:start;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:var(--sp-5);box-shadow:var(--shadow)}
+.stage-card b{font-size:var(--fs-3)}
+.stage-n{font-size:var(--fs-6);font-weight:800;line-height:var(--lh-1)}
+.stage-dot{width:10px;height:10px;border-radius:var(--r-7);flex:none;background:var(--text-3)}
+.run .stage-dot,.stage-dot.run{background:var(--warn)}
+.done .stage-dot,.stage-dot.done{background:var(--ok)}
+.off .stage-dot,.stage-dot.off{background:var(--bad)}
+.stage-card.run .stage-n{color:var(--warn)}
+.stage-card.done .stage-n{color:var(--ok)}
+.stage-card.off .stage-n{color:var(--bad)}
+.stage-card.on.run{background:var(--warn-soft);border-color:var(--warn)}
+.stage-card.on.done{background:var(--ok-soft);border-color:var(--ok)}
+.stage-card.on.off{background:var(--bad-soft);border-color:var(--bad)}
+.stage-hint{text-align:center}
+/* ── סיכום רשימה ── */
+.total-row{display:flex;justify-content:space-between;padding:var(--sp-5) var(--sp-2) 0;margin-top:var(--sp-3);
+  border-top:1px solid var(--border);font-weight:700;font-variant-numeric:tabular-nums}
+/* ── עוד ── */
+/* חלון «עוד» — בראשו האייקון לבדו */
+.more-hd{display:flex;color:var(--brand-ink)}
+.more-hd .ico{width:26px;height:26px}
+.more-tiles{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-5)}
+.more-tiles button{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);cursor:pointer;
+  background:var(--card-2);border:1px solid var(--border);border-radius:var(--radius);padding:var(--sp-6) var(--sp-4);
+  font-size:var(--fs-3);font-weight:700}
+.more-tiles button .ic{display:block;width:30px;height:30px;color:var(--brand-ink)}
+.more-tiles button.on{border-color:var(--brand-ink);background:var(--brand-soft);color:var(--brand-ink)}
+/* ── הגדרות ── */
+
+.list-item{align-items:center;display:flex;border-bottom:1px solid var(--border-2);gap:var(--sp-3);padding:var(--sp-3) 0}
+
+.list-val{font-size:var(--fs-3);flex:1}
+/* רשימת המנהלים — touch-action:none על הידית בלבד: ביטולו על כל השורה היה נועל את גלילת הרשימה. */
+.look-list .list-item{cursor:pointer}
+.look-list .list-item.dragging{opacity:var(--op-2)}
+.look-list .grip{color:var(--text-3);touch-action:none;cursor:grab;padding:0 var(--sp-2)}
+.look-list .grip:active{cursor:grabbing;color:var(--brand-ink)}
+.reload-btn{margin-top:var(--sp-6)}
+
+/* ── נקודות שבירה ── */
+/* 360 · 480 — אין שינוי: הפריסה הבסיסית היא של הטלפון. */
+/* מסך רחב — כל המסכים בסרגל, בלי «עוד». */
+@media (min-width:1200px){
+  .tabbar .wide-only{display:flex}
+  .tabbar .narrow-only{display:none}
+}
+@media (min-width:900px){
+  /* הניווט בתוך הפס — הפס לבן ובשורה אחת, ורוחב קבוע לשם המסך: שם ארוך או קצר אינו מזיז את הסרגל שלצדו */
+  .topbar{top:0;align-items:center;background:var(--card);border-bottom:1px solid var(--border);padding:var(--sp-5) var(--sp-6);padding-top:calc(10px + env(safe-area-inset-top))}
+  .topbar::after{display:none}
+  .brand{flex:none}
+  .brand .brand-mark{display:block}
+  .brand-t{width:8.6em;font-size:var(--fs-5);line-height:var(--lh-2)}
+  .hd-av{margin:0;margin-inline-start:auto;width:36px;height:36px}
+  .tabbar{
+      position:static;display:flex;gap:var(--sp-2);border:0;background:none;padding:0;height:auto;
+      margin-inline:var(--sp-6) 0;
+    }
+}
+@media (min-width:900px){
+  .tabbar button{flex-direction:row;gap:var(--sp-3);font-size:var(--fs-3);padding:var(--sp-4) var(--sp-5);border-radius:var(--r-4)}
+}
+@media (min-width:900px){
+  .tabbar button .ic,.tabbar button .ic .ico{width:20px;height:20px}
+  .tabbar button.on .ic{background:none}
+}
+@media (min-width:900px){
+  .tabbar button.on{background:var(--brand-soft)}
+}
+@media (min-width:900px){
+  main{padding:var(--sp-7);padding-bottom:var(--sp-7)}
+}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+/* מסך רחב — הרשימה צמודה לשוליים השמאליים, והמד (ועם הבונוס — המד והמדחום) במרכז השטח שנותר מימינה. */
+@media (min-width:900px){
+  .gauge-row{grid-template-columns:minmax(0,1fr) 280px;gap:var(--sp-6)}
+  .gauge{width:100%;max-width:400px;justify-self:center}
+  .has-bonus .g-pair{max-width:530px}
+  .has-bonus .bn-bulb{width:50px;height:50px}
+  .g-list{width:100%}
+}
+@media (min-width:1200px){.hero-stats{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:640px){.f2{grid-template-columns:1fr 1fr}}
+@media (min-width:640px){.notes{grid-template-columns:1fr 1fr}}
+@media (min-width:900px){.notes{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:900px){.fab{bottom:26px}}
+/* במסך רחב הסרגל עולה לראש המסך והכפתור הצף נשאר בתחתית — הטוסט מעליו בלבד. */
+@media (min-width:900px){:root{--toast-bottom:calc(26px + 60px + 10px)}}
+@media (min-width:640px){.veil{align-items:center}}
+@media (min-width:640px){.sheet{border-radius:var(--r-6);animation:pop var(--dur-3) ease-out}}
+/* ── אייקונים ── */
+.ico{width:1.15em;height:1.15em;flex:none}
+/* הכוכב המסומן מלא — אותו קו, ומילוי בצבע הטקסט. */
+.star-ic .ico,.cp-btn.star.on .ico,.task-star.on .ico{fill:currentColor}
+.cp-btn .ico,.nf-btn .ico,.task-star .ico{width:20px;height:20px}
+/* הו״ק — התיבות והשדות שהוא פותח, במסגרת משלהם: שאר האמצעים אינם פותחים דבר */
+#t-so:not(.hidden){border:1px solid var(--border);border-radius:var(--r-5);background:var(--card-2);padding:var(--sp-5) var(--sp-5) 0;margin-bottom:var(--sp-5)}
+.steps{--text-2:color-mix(in srgb,var(--text) 84%,var(--st-page));--st-line:color-mix(in srgb,var(--text) 79%,var(--st-page))}.steps #t-so:not(.hidden){margin-bottom:25px}
+
+/* ── תשלומי החודש — «קבלה»: הסכום בראש השורה, בירוק; קבוצה לכל יום; אמצעי התשלום באייקון. ── */
+
+/* ── התכנית — «צפי מול בפועל»: פס התקדמות לכל שורה, הסוג בפס צבע בקצה, וסיכום לכל שגריר. ── */
+.plan-sub .sum{margin-inline-start:auto;font-size:var(--fs-1);color:var(--text-3);font-variant-numeric:tabular-nums}
+.pr{position:relative;display:grid;grid-template-columns:1fr auto;gap:var(--sp-2) var(--sp-4);align-items:center;
+  padding-block:var(--sp-4);padding-inline:var(--sp-6) 40px;border-bottom:1px solid var(--border-2)}
+.pr::before{content:"";position:absolute;inset-block:var(--sp-3);inset-inline-start:0;width:4px;border-radius:2px;background:var(--brand-fill)}
+.pr.k-raise::before{background:var(--gold)}
+.pr-main{min-width:0;cursor:pointer}
+.pr-main b{display:block;font-weight:700;line-height:1.3}
+.pr-main small{display:block;color:var(--text-3);font-size:var(--fs-2)}
+.pr-fig{font-size:var(--fs-2);color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr-fig b{color:var(--text);font-size:var(--fs-3)}
+.pr-bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--border-2);overflow:hidden}
+.pr-bar i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+.pr-bar i.full{background:var(--ok)}
+.pr>.pause-btn{position:absolute;inset-inline-end:var(--sp-1);top:50%;transform:translateY(-50%)}
+.pr.irr{padding-block:var(--sp-2);opacity:var(--op-4)}
+.pr.irr .pr-bar,.pr.irr .pr-main small{display:none}
+.pr.irr.paid{opacity:1}
+.pr.irr.paid .pr-fig b{color:var(--ok)}
+.pr.irr .pr-main b{font-weight:500;font-size:var(--fs-2)}
+/* ── השהייה — כפתור אחד ותגית אחת (התכנית · מסך התצוגה): סימן ההשהייה המוכר (שני פסים); מושהה — מלא ברך הזהות ── */
+.pause-btn{flex:none;width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:50%;background:var(--brand-soft);color:var(--text-2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.pause-btn .ico{width:17px;height:17px}
+.pause-btn.on{background:var(--brand-soft);border-color:transparent;color:var(--brand-ink)}
+.pause-btn:disabled{cursor:default;opacity:.6}
+.pause-tag{display:inline-flex;align-items:center;gap:3px;margin-inline-start:var(--sp-3);padding:1px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand-ink);font-size:var(--fs-1);font-weight:700;vertical-align:middle}
+.pause-tag .ico{width:12px;height:12px}
+
+/* ── המשימות — «רשימת עבודה»: עיגול סימון בצבע השלב, ותאריך היעד בשבב שמזהיר. ── */
+.tk{display:flex;align-items:flex-start;gap:var(--sp-4);padding:var(--sp-4) var(--sp-2);border-bottom:1px solid var(--border-2);cursor:pointer}
+.tk:last-child{border-bottom:0}
+.tk-check{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--warn);background:none;display:grid;place-items:center;
+  color:transparent;cursor:pointer;padding:0;margin-top:2px}
+.tk-check .ico{width:18px;height:18px}
+.tk-check.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.tk-check.off{border-color:var(--bad);border-style:dashed;color:var(--bad)}
+.tk-main{flex:1;min-width:0}
+.tk-main b{font-weight:700}
+.tk.done .tk-main b{text-decoration:line-through;color:var(--text-3)}
+.tk-chips{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2)}
+.tk-chips span{font-size:var(--fs-1);font-weight:700;border-radius:var(--r-6);padding:0 var(--sp-3);background:var(--border-2);color:var(--text-3)}
+.tk-chips .due.late{background:var(--bad-soft);color:var(--bad)}
+.tk-chips .due.soon{background:var(--gold-soft,var(--warn-soft));color:var(--gold)}
+.tk-meta{display:block;color:var(--text-3);font-size:var(--fs-1);margin-top:var(--sp-2)}
+/* תת-משימות — עיגול קטן לכל אחת, ירוק כשהושלמה והכותרת מחוקה; ובשבבים — כמה הושלמו מתוך כולן */
+.tk-chips .tk-prog{display:inline-flex;align-items:center;gap:2px;background:var(--brand-soft);color:var(--brand-ink)}
+.tk-chips .tk-prog .ico{width:12px;height:12px}
+.tk-chips .tk-prog.all{background:var(--ok-soft,var(--brand-soft));color:var(--ok)}
+.tk-subs{list-style:none;margin:var(--sp-3) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--sp-2)}
+.tk-sub{display:flex;align-items:center;gap:var(--sp-3);font-size:var(--fs-2)}
+.tk-sub.done span{text-decoration:line-through;color:var(--text-3)}
+.sub-dot{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--text-3);background:none;display:grid;place-items:center;
+  color:transparent;cursor:pointer;padding:0}
+.sub-dot .ico{width:13px;height:13px}
+.tk-sub.done .sub-dot,.sub-ed.done .sub-dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.sub-eds{display:flex;flex-direction:column;gap:var(--sp-2)}
+.sub-ed{display:flex;align-items:center;gap:var(--sp-3)}
+.sub-ed .sub-in{flex:1;min-width:0}
+.sub-ed.done .sub-in{text-decoration:line-through;color:var(--text-3)}
+.sub-rm{flex:none;width:32px;height:32px;border:0;background:none;color:var(--text-3);display:grid;place-items:center;cursor:pointer;border-radius:50%}
+.sub-rm .ico{width:16px;height:16px}
+.sub-add{align-self:flex-start;margin-top:var(--sp-2)}
+/* «בעבודה» בחלקים — כותרת לכל חלק ומונה, ובתוכו כותרת קטנה לכל סוג */
+.tk-sec h2{display:flex;align-items:center;gap:var(--sp-3)}
+.tk-sec h2 .cnt,.tk-dom h3 .cnt,.tk-more-btn .cnt{font-size:var(--fs-1);font-weight:800;background:var(--brand-soft);color:var(--brand-ink);border-radius:var(--r-6);padding-inline:var(--sp-3)}
+.tk-late h2{color:var(--bad)}
+.tk-late h2 .cnt{background:var(--bad-soft);color:var(--bad)}
+.tk-dom+.tk-dom{margin-top:var(--sp-5)}
+.tk-dom h3{display:flex;align-items:center;gap:var(--sp-3);margin:0 0 var(--sp-1);font-size:var(--fs-2);font-weight:800;color:var(--text-3)}
+.tk-chips .tk-rep{display:inline-flex;align-items:center;gap:2px}
+.tk-chips .due{display:inline-flex;align-items:center;gap:3px}
+.tk-chips .ico{width:12px;height:12px}
+/* החיפוש וכפתור הייצוא בשורה אחת */
+.tk-tools{display:flex;align-items:center;gap:var(--sp-6)}
+.tk-tools .search-box{flex:1;min-width:0}
+.star-pick{display:flex;align-items:center;gap:var(--sp-3);width:max-content;margin-bottom:var(--sp-5);cursor:pointer;font-weight:600;color:var(--text-2)}
+.star-pick input{position:absolute;opacity:0;width:1px;height:1px}
+.star-pick .ico{width:28px;height:28px;color:var(--gold)}
+.star-pick input:checked + .ico{fill:currentColor}
+.star-pick input:focus-visible + .ico{outline:2px solid var(--brand-fill);outline-offset:2px;border-radius:6px}
+/* «מועדפים» · «הושלמו» · «לא רלוונטי» — שבבים קטנים ושקטים, בלי מסגרת של כרטיס, שלא ייראו כמשימות */
+.tk-more{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin-bottom:var(--sp-6)}
+.tk-more-btn{display:inline-flex;align-items:center;gap:var(--sp-2);height:30px;padding:0 var(--sp-4);background:none;border:1px solid var(--border);border-radius:999px;
+  font:inherit;font-size:var(--fs-1);font-weight:600;color:var(--text-2);cursor:pointer;white-space:nowrap}
+.tk-more-btn .ico{width:14px;height:14px;color:var(--text-3)}
+.tk-more-btn.star .ico{color:var(--gold);fill:currentColor}
+.tk-more-btn .stage-dot{width:8px;height:8px}
+.tk-more-btn.on.done{background:var(--ok-soft);border-color:var(--ok)}
+.tk-more-btn.on.off{background:var(--bad-soft);border-color:var(--bad)}
+.tk-star-win .tk-dom:first-child h3{margin-top:0}
+/* בורר התאריך, השעה והחזרה — כמו בגוגל טאסקים */
+.dt-btn{display:flex;align-items:center;gap:var(--sp-3);text-align:start;cursor:pointer}
+.dt-btn .ico{width:18px;height:18px;color:var(--brand-ink);flex:none}
+.dtp{margin-top:var(--sp-3);border:1px solid var(--border);border-radius:var(--radius);padding:var(--sp-5);background:var(--card)}
+.dtp-hd{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3)}
+.dtp-hd b{flex:1;font-size:var(--fs-3)}
+.dtp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dtp-w{font-size:var(--fs-1);font-weight:700;color:var(--text-3);padding:var(--sp-1) 0}
+.dtp-d{aspect-ratio:1;max-height:40px;border:0;background:none;border-radius:50%;font:inherit;font-variant-numeric:tabular-nums;cursor:pointer;color:var(--text)}
+.dtp-d.today{color:var(--brand-ink);font-weight:800}
+.dtp-d.on{background:var(--brand-fill);color:#fff;font-weight:800}
+.dtp-row{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-4)}
+.dtp-row>.ico{width:20px;height:20px;color:var(--text-3);flex:none}
+.dtp-row .inp{flex:1;min-width:0}
+.dtp-row small{color:var(--text-3);font-size:var(--fs-1)}
+.dtp-n{max-width:72px;flex:none!important}
+.dtp-custom{border-top:1px solid var(--border-2);margin-top:var(--sp-4);padding-top:var(--sp-2)}
+.dtp-days{display:flex;gap:var(--sp-2);margin-top:var(--sp-4)}
+.dtp-dow{flex:1;height:34px;border-radius:50%;border:1px solid var(--border);background:none;font:inherit;font-size:var(--fs-1);font-weight:700;cursor:pointer;color:var(--text)}
+.dtp-dow.on{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
+.dtp-end{display:flex;flex-direction:column;gap:var(--sp-3);margin-top:var(--sp-4)}
+.dtp-end>span{font-weight:700;font-size:var(--fs-2)}
+.dtp-end input[type=radio]{accent-color:var(--brand-fill)}
+.dtp-end label{display:flex;align-items:center;gap:var(--sp-3);font-size:var(--fs-2)}
+.dtp-end label .inp{flex:1;min-width:0}
+.dtp-ft{display:flex;justify-content:flex-end;gap:var(--sp-3);margin-top:var(--sp-5)}
+
+
+/* ── ציר התשלומים בכרטיס ── */
+.tl-toggle{display:flex;align-items:center;gap:var(--sp-3);width:100%;border:0;border-top:1px solid var(--border-2);background:none;font:inherit;color:var(--brand-ink);font-weight:800;font-size:var(--fs-3);padding:var(--sp-5) var(--sp-7);cursor:pointer;text-align:start}
+.tl-toggle .cnt{font-size:var(--fs-1);background:var(--brand-soft);border-radius:var(--r-6);padding-inline:var(--sp-4)}
+.tl-toggle .chev{margin-inline-start:auto;display:inline-flex;width:20px;height:20px}
+.tl{padding:0 var(--sp-7) var(--sp-6)}
+.tl-year{display:flex;align-items:baseline;gap:var(--sp-3);margin:var(--sp-6) 0 var(--sp-3);font-size:var(--fs-4);font-weight:800;border-bottom:2px solid var(--brand-soft);padding-bottom:var(--sp-2)}
+.tl-year:first-child{margin-top:var(--sp-3)}
+.tl-year.muted{color:var(--text-3);font-size:var(--fs-3)}
+.tl-sum{margin-inline-start:auto;font-variant-numeric:tabular-nums;color:var(--ok);font-weight:800}
+.tl-year.muted .tl-sum{color:var(--text-3)}
+.tl-month{margin-bottom:var(--sp-5)}
+.tl-mh{display:flex;align-items:baseline;font-weight:700;color:var(--text-2);font-size:var(--fs-2)}
+.tl-mh .tl-sum{font-size:var(--fs-2);color:var(--text-2)}
+
+/* ── ייצוא תמונה — שורש הפלט מחוץ לתצוגה, ברוחב קבוע ── */
+.snap{position:fixed;top:0;left:-10000px;width:720px;padding:var(--sp-7);background:var(--bg);direction:rtl;color:var(--text)}
+.snap-hd{margin-bottom:var(--sp-5)}
+.snap-hd small{color:var(--text-3);font-size:var(--fs-2)}
+.snap-hd h2{font-size:var(--fs-6);color:var(--brand-ink)}
+.snap-sub{padding:var(--sp-3) 0;border-bottom:1px solid var(--border)}
+.snap-card{margin:0;box-shadow:none}
+.snap .task-star:not(.on){display:none}
+
+/* ── שטרות ── */
+/* הלוח הקטן — ארבע קוביות של נתונים בלבד: שתיים בשורה בטלפון וארבע במסך רחב; המספרים בצבע הזהות, והסכום בירוק. */
+.sht-dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4);margin:0 0 var(--sp-5)}
+.sht-k{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0;background:var(--card);border:1px solid var(--border);border-radius:var(--r-6);padding:var(--sp-4) var(--sp-5)}
+.sht-k span{font-size:var(--fs-2);color:var(--text-3);font-weight:600}
+.sht-k b{font-size:var(--fs-6);font-weight:800;line-height:var(--lh-1);font-variant-numeric:tabular-nums;color:var(--brand-ink)}
+.sht-k.ok b{color:var(--ok)}
+@media (min-width:640px){.sht-dash{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* שורת הסינון — כפתור לכל אפשרות, כולם ברוחב אחד: הבחירה אינה משנה את גודל הכפתור; שניים בשורה בטלפון, וחמישה מ-640px. */
+.sht-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:2 1 16rem;min-width:0}
+.sht-tools select{flex:1 1 9rem}
+.sht-seg button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:var(--sp-2)}
+/* «לפי תוצאה» — כשנבחרה תוצאה, הבורר מסומן כמו כפתור פעיל. */
+.sht-tools select.on{border-color:var(--brand-fill);background:var(--brand-soft);color:var(--brand-ink);font-weight:700}
+.sht-row{cursor:pointer}
+.sht-row .av .ico{width:18px;height:18px}
+.sht-row .main small{unicode-bidi:isolate}
+.sht-row .main b.unk{color:var(--text-3);font-weight:600}
+.sht-row.later{opacity:var(--op-5)}
+.sht-more{justify-content:center;margin-top:var(--sp-5)}
+/* כרטיס האיש — בחלון הכרטיס של גיוס: הפס בצבע הזהות, ומתחתיו העובדות, השיחה וההיסטוריה. */
+.sht-card a.cp-btn{text-decoration:none}
+.sht-card .cp-av .ico{width:24px;height:24px}
+.sht-facts{display:grid;gap:var(--sp-3);margin:0 0 var(--sp-6);background:var(--card-2);border:1px solid var(--border-2);border-radius:var(--r-5);padding:var(--sp-5)}
+.sht-facts div{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:var(--sp-4);font-size:var(--fs-3)}
+.sht-facts dt{color:var(--text-3);font-weight:600}
+.sht-facts dd{margin:0}
+.sht-wait{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);background:var(--warn-soft);color:var(--warn);font-weight:700;
+  border-radius:var(--r-5);padding:var(--sp-4) var(--sp-5);margin-bottom:var(--sp-6)}
+.sht-os{display:flex;flex-wrap:wrap;gap:var(--sp-3)}
+.sht-o{font:inherit;font-size:var(--fs-3);font-weight:650;cursor:pointer;color:var(--text-2);background:var(--card);
+  border:1px solid var(--border);border-radius:var(--r-6);padding:var(--sp-4) var(--sp-5)}
+.sht-o.on{background:var(--brand-fill);border-color:var(--brand-fill);color:var(--on-brand)}
+.sht-o.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.sht-o.warn.on{background:var(--warn);border-color:var(--warn);color:#fff}
+.sht-o.bad.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.sht-card .rich.inp{min-height:84px}
+.sht-hist{display:grid;gap:var(--sp-3);margin-bottom:var(--sp-6)}
+.sht-h{border:1px solid var(--border-2);border-radius:var(--r-5);padding:var(--sp-4) var(--sp-5);font-size:var(--fs-3);display:grid;gap:var(--sp-2)}
+.sht-h small{color:var(--text-3);font-size:var(--fs-2)}
+.sht-hn{color:var(--text-2);white-space:pre-wrap}
+.sht-nav{display:flex;gap:var(--sp-4);border-top:1px solid var(--border);padding-top:var(--sp-5)}
+.sht-nav .btn{flex:1;justify-content:center}
+/* בהגדרות, ליד כל שגריר — העתקת הקישור האישי לדף השטרות. */
+.look-link{flex:none;display:inline-flex;align-items:center;gap:var(--sp-2);font:inherit;font-size:var(--fs-2);font-weight:650;cursor:pointer;
+  color:var(--brand-ink);background:var(--brand-soft);border:0;border-radius:var(--r-6);padding:var(--sp-2) var(--sp-4)}
+.look-link .ico{width:15px;height:15px}
+/* ממתינים לטיפול — רכיב אחד מתחת ללוח, חלק לכל תוצאה, ושורות «קבלה»; הרכיב עטוף, ולכן המרווח שמתחתיו כאן. */
+main #sht-give > .card{margin-bottom:var(--sp-6)}
+.sht-give .list-sub{display:flex;align-items:center;gap:var(--sp-3)}
+.sht-give .list-sub .cnt{font-weight:700;background:var(--border-2);color:var(--text-3);border-radius:var(--r-6);padding-inline:var(--sp-4)}
+.sht-give .rc .btn{flex:none}
+.sht-noamt .rc-amt{display:none}
+.sht-o.gold.on{background:var(--gold);border-color:var(--gold);color:#fff}
+/* בכרטיס — ההתחייבויות שהסתיימו, תחת כותרת משלהן. */
+.pl-sub{display:flex;align-items:center;gap:var(--sp-3);font-size:var(--fs-2);font-weight:800;color:var(--text-3);padding:var(--sp-5) var(--sp-2) var(--sp-3)}
+.pl-sub .cnt{font-weight:700;background:var(--border-2);border-radius:var(--r-6);padding-inline:var(--sp-4)}
+.sht-save{margin:0 0 var(--sp-6)}
+.sht-save .btn{flex:1;justify-content:center}
+.sht-card [hidden]{display:none}
+/* שיחה קודמת — אייקון העריכה בקצה השורה. */
+.sht-h{position:relative;padding-inline-end:calc(36px + var(--sp-6))}
+.sht-h-edit{position:absolute;top:var(--sp-3);inset-inline-end:var(--sp-3)}
+.sht-h-edit .ico{width:17px;height:17px}
+/* כרטיס האיש — מספר הטלפון מתחת לאייקונים של החיוג וההודעה. */
+.sht-side{display:flex;flex-direction:column;align-items:flex-end;gap:var(--sp-3);flex:none}
+.sht-phone{font-size:var(--fs-2);font-variant-numeric:tabular-nums;background:rgba(255,255,255,.16);border-radius:var(--r-7);padding:var(--sp-1) var(--sp-5)}
+@media not all and (min-width:640px){
+  .sht-side{position:absolute;top:var(--sp-5);inset-inline-end:var(--sp-5)}
+  .sht-side .cp-acts{position:static}
+  .sht-card .cp-who{min-height:64px}
+  .sht-card .cp-who h3{padding-inline-end:164px}
+}
+
+
+/* ── היעד השנתי — הדשבורד ── */
+.yr-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--sp-3) var(--sp-5)}
+.yr-head b{font-size:var(--fs-7,2rem);font-weight:800;color:var(--brand-ink)}
+.yr-head span{color:var(--text-2)}
+.yr-head .yr-pct{margin-inline-start:auto;font-weight:800;color:var(--brand-ink);font-size:var(--fs-5)}
+.yr-head b.st-done{color:var(--ok)}
+.yr-bar{margin:var(--sp-4) 0 var(--sp-2)} .yr-bar .btrack{height:12px}
+/* ההבזק שעובר על הפס ובעמודות (`motion.js`) — שקוף, על הצבע שיש; בין פעם לפעם אינו נראה */
+.yr-bar .btrack > i{position:relative;overflow:hidden}
+.yr-bar .btrack > i::after,.yr-fill::after{content:"";position:absolute;inset:0;transform:translateY(100%);background:linear-gradient(#fff0,#ffffffe6 50%,#fff0)}
+.yr-bar .btrack > i::after{transform:translateX(100%);background:linear-gradient(90deg,#fff0,#ffffffe6 50%,#fff0)}
+.yr-left{color:var(--text-3);font-size:var(--fs-2)}
+.yr-cols{display:flex;align-items:flex-end;gap:var(--sp-3);margin-top:var(--sp-6);height:170px}
+.yr-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);height:100%}
+.yr-v{font-size:10px;font-weight:800;color:var(--text-2);white-space:nowrap}
+.yr-plot{position:relative;flex:1;width:100%;max-width:38px}
+.yr-fill{position:absolute;overflow:hidden;bottom:0;inset-inline:0;height:calc(var(--v) * 100%);border-radius:6px 6px 2px 2px;background:var(--brand-fill)}
+.yr-fill.st-start{background:var(--bad)} .yr-fill.st-low{background:var(--warn)} .yr-fill.st-done{background:var(--ok)}
+.yr-tgt{position:absolute;inset-inline:-4px;bottom:calc(var(--v) * 100%);border-top:2px dashed var(--text-3);z-index:1}
+.yr-lab{font-size:var(--fs-1);color:var(--text-3)}
+
+/* ── יומן העבודה — חלון לכל קטגוריה ול«משימות כלליות», וארכיון הימים ── */
+.jn-nav{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);margin-bottom:var(--sp-4)}
+.jn-nav b{min-width:0}
+.jn-nav b{font-size:var(--fs-5);font-weight:800;color:var(--brand-ink);text-align:center;flex:1}
+.jn-nav small{display:block;font-size:var(--fs-2);font-weight:600;color:var(--text-3)}
+.jn-who{display:flex;align-items:center;justify-content:center;gap:var(--sp-3);margin:0 0 var(--sp-4);font-size:var(--fs-2);color:var(--text-3)}
+.jn-who select{width:auto;min-width:12em;max-width:100%}
+.jn-win .jn-txt[aria-readonly]{background:var(--bg,transparent);cursor:default}
+.jn-acts{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--sp-3)}
+.jn-act{display:inline-flex;align-items:center;gap:var(--sp-2);min-width:0;max-width:100%;height:32px;padding:0 var(--sp-5);border:1px solid var(--border);border-radius:var(--r-7);
+  background:none;font:inherit;font-size:var(--fs-2);font-weight:700;color:var(--text-2,var(--text-3));cursor:pointer;white-space:nowrap}
+.jn-act .ico{width:15px;height:15px;flex:none}
+.jn-act.on{background:var(--brand-soft);border-color:transparent;color:var(--brand-ink)}
+@media (hover:hover){.jn-act:hover{border-color:var(--brand-fill);color:var(--brand-ink)}}
+.jn-book{padding:0;overflow:hidden}
+.jn-win{padding:var(--sp-5) var(--sp-6);border-top:1px solid var(--border-2)}
+.jn-win:first-child{border-top:0}
+.jn-win h3{display:flex;align-items:center;gap:var(--sp-3);margin:0 0 var(--sp-3);font-size:var(--fs-3);font-weight:800;color:var(--text-3)}
+.jn-win.has h3{color:var(--brand-ink)}
+.jn-win h3 .ico{width:16px;height:16px}
+.jn-win .jn-txt{width:100%;min-height:64px;box-sizing:border-box;border:0;border-radius:var(--r-4);padding:var(--sp-4);font:inherit;font-size:var(--fs-3);line-height:1.6;background:var(--bg);color:var(--text)}
+.jn-win .jn-txt:focus{outline:2px solid var(--brand-soft)}
+.jn-arc{display:flex;flex-direction:column;gap:var(--sp-3)}
+.jn-day{display:flex;align-items:center;gap:var(--sp-4);width:100%;text-align:start;background:var(--card);border:1px solid var(--border);border-radius:var(--r-6);padding:var(--sp-4) var(--sp-5);font:inherit;color:var(--text);cursor:pointer}
+.jn-day b{flex:1}
+.jn-day small{color:var(--text-3)}
+.jn-day .cnt{background:var(--brand-soft);color:var(--brand-ink);border-radius:999px;padding-inline:10px;font-weight:700;font-size:var(--fs-2)}
+/* התמונה — כרטיס היום: הכותרת, ומתחתיה רק החלונות שנכתב בהם */
+.snap .jn-snap h3{margin:var(--sp-5) 0 var(--sp-2);color:var(--brand-ink);font-size:var(--fs-4)}
+.snap .jn-snap p{margin:0;white-space:pre-wrap;line-height:1.6}
+/* ── תאריכים בכרטיס — יום ההולדת ותאריכים נוספים ── */
+.dp-pair .fld{margin-bottom:var(--sp-4)}
+.dx-toggle{display:flex;align-items:center;gap:var(--sp-3);width:100%;border:0;background:none;font:inherit;font-weight:600;color:var(--text);padding:0;cursor:pointer;text-align:start}
+.dx-toggle .cnt{font-size:var(--fs-1);font-weight:800;background:var(--brand-soft);color:var(--brand-ink);border-radius:var(--r-6);padding-inline:var(--sp-3)}
+.dx-toggle .chev{margin-inline-start:auto;display:inline-flex;width:20px;height:20px;color:var(--text-3)}
+.dx-body:not([hidden]){display:block;margin-top:var(--sp-4)}
+/* הטלפון — שדה אחד: הקידומת כתוספת צרה ברקע רך, קו דק, והמספר בשאר הרוחב, משמאל לימין */
+.ph-pair{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;
+  transition:border-color var(--dur-2),box-shadow var(--dur-2)}
+.ph-pair:focus-within{border-color:var(--brand-ink);box-shadow:0 0 0 3px var(--brand-soft)}
+.ph-pair .inp{border:0;border-radius:0;box-shadow:none;font-variant-numeric:tabular-nums}
+.ph-pair .inp:focus{box-shadow:none}
+.ph-pair .ph-pre{flex:none;width:4.4em;text-align:center;padding-inline:var(--sp-2);background:var(--brand-soft);border-right:1px solid var(--border)}
+.ph-pair .ph-pre::placeholder{font-size:var(--fs-1);color:var(--text-3)}
+.ph-pair .ph-num{flex:1;min-width:0;text-align:left;background:transparent}
+/* שורת הטלפון בפס הכרטיס — המספר, וחיוג ו-וואטסאפ קטנים לצדו */
+.cp-dial{display:flex;align-items:center;gap:var(--sp-3);font-size:var(--fs-2);font-variant-numeric:tabular-nums}
+.cp-btn.sm{width:30px;height:30px}
+.cp-btn.sm .ico{width:17px;height:17px}
+.cp-dial .lbl{display:none}
+/* ── «כרטיס איש קשר» (app/band.js) — הפס של כל כרטיס פתוח: תורם · הלוואה · איש בשטרות, בטלפון ובמחשב ──
+   ✕ בפינה · העיגול במרכז ועליו תג הכוכב · השם · שורה קטנה · פעולות אחידות עם תווית · הסיכום ברצועה לבנה */
+.cp-band.cb{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;position:relative;padding:var(--sp-6) var(--sp-6) 0}
+.cb-x{position:absolute;top:var(--sp-5);inset-inline-end:var(--sp-5);width:36px;height:36px;padding:0;border:0;border-radius:50%;
+  background:rgba(255,255,255,.16);color:inherit;display:grid;place-items:center;cursor:pointer}
+.cb-x .ico{width:20px;height:20px}
+.cb-avw{position:relative;display:flex}
+.cb .cp-av{width:68px;height:68px;font-size:var(--fs-6)}
+.cb .cp-av .ico{width:28px;height:28px}
+.cb-badge{position:absolute;bottom:-2px;inset-inline-end:-4px;width:28px;height:28px;padding:0;border-radius:50%;display:grid;place-items:center;
+  border:2px solid var(--brand-fill);background:#fff;color:var(--accent-2);cursor:pointer}
+.cb-badge .ico{width:15px;height:15px}
+.cb-badge.on{background:var(--accent-2);color:#fff}
+.cb-badge.on .ico{fill:currentColor}
+.cb-name{margin:var(--sp-4) 0 0;padding-inline:44px;font-size:var(--fs-5);font-weight:800;line-height:var(--lh-1);text-wrap:balance}
+.cb-sub{margin-top:var(--sp-3);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-3);font-size:var(--fs-2)}
+.cb-sub > *{background:rgba(255,255,255,.14);border-radius:var(--r-7);padding:var(--sp-1) var(--sp-5);font-style:normal;font-variant-numeric:tabular-nums}
+.cb .cp-more:not([hidden]){margin-top:var(--sp-4);justify-items:center}
+.cb .cp-chips{justify-content:center}
+.cb-acts{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--sp-4);width:100%;max-width:calc(var(--n) * 132px);margin-top:var(--sp-5)}
+.cb-act{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-4) 0 var(--sp-3);border:0;border-radius:var(--r-5);
+  background:rgba(255,255,255,.14);color:inherit;font:inherit;font-size:var(--fs-2);font-weight:650;text-decoration:none;cursor:pointer}
+.cb-act .ico{width:21px;height:21px}
+.cb-act:hover,.cb-x:hover{background:rgba(255,255,255,.22)}
+.cb-sum{display:grid;grid-template-columns:repeat(var(--n),1fr);align-self:stretch;margin:var(--sp-5) calc(-1 * var(--sp-6)) 0;
+  background:var(--card);color:var(--text);padding:var(--sp-5) var(--sp-6);border-bottom:1px solid var(--border)}
+.cb-sum span{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1)}
+.cb-sum small{font-size:var(--fs-1);color:var(--text-3)}
+.cb-sum b{font-size:var(--fs-4);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--brand-ink)}
+.cb-sum .left b{font-size:var(--fs-5)}
+/* הסכומים בצבע האפליקציה, והחריג בצבעו: מה שנותר — אדום כשיש חוב וירוק כשאין; עלות מימון — זהב */
+.cb-sum .plain b{color:var(--text)} .cb-sum .bad b{color:var(--bad)} .cb-sum .ok b{color:var(--ok)} .cb-sum .gold b{color:var(--gold,var(--warn))}
+@media (min-width:640px){ .cb-name{font-size:var(--fs-6)} .cb-sum{padding-inline:max(var(--sp-6), calc((100% - 600px) / 2))} }
+/* בלי פעולות ובלי סיכום (הלוואה חדשה) — אוויר בתחתית הפס */
+.cb-note{font-style:italic;opacity:.9}
+.cb > .cb-name:last-child,.cb > .cb-sub:last-child,.cb > .cb-acts:last-child{margin-bottom:var(--sp-6)}
+
+/* הערת הכרטיס — מתחת לציר התשלומים */
+/* הפרטים וההערות — שתי מסגרות מקבילות בתחתית הכרטיס: זו לצד זו מ-640px, וזו מעל זו בטלפון */
+.cp-pair{display:grid;gap:var(--sp-5);border-top:1px solid var(--border-2);padding:var(--sp-5) var(--sp-7) var(--sp-6)}
+@media (min-width:640px){ .cp-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start} }
+.cp-info,.cp-notes{display:block;min-width:0;border:1px solid var(--border);border-radius:var(--r-5);padding:var(--sp-5);background:var(--card)}
+.cp-info>span{display:block;font-weight:800;color:var(--brand-ink);font-size:var(--fs-3);margin-bottom:var(--sp-3)}
+.cp-info dl{display:grid;grid-template-columns:fit-content(56%) minmax(0,1fr);gap:var(--sp-2) var(--sp-5);margin:0;font-size:var(--fs-3)}
+.cp-info dt{color:var(--text-3);font-weight:600;overflow-wrap:anywhere}
+.cp-info dd{margin:0;color:var(--text);overflow-wrap:anywhere}
+.cp-info dd small{color:var(--text-3);white-space:nowrap}
+.cp-info a{color:var(--brand-ink);text-decoration:none;unicode-bidi:isolate}
+.cp-notes .rich.inp{border:0;padding:0;background:none;box-shadow:none}
+.cp-notes>span{display:block;font-weight:800;color:var(--brand-ink);font-size:var(--fs-3);margin-bottom:var(--sp-3)}
+.cp-notes .rich{min-height:64px}
+.dx-list{list-style:none;margin:0 0 var(--sp-4);padding:0;display:flex;flex-direction:column;gap:var(--sp-3)}
+.dx-list li{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border:1px solid var(--border);border-radius:var(--r-4);background:var(--card-2)}
+.dx-k{flex:none;font-size:var(--fs-1);font-weight:700;color:var(--slate);background:var(--slate-soft);border-radius:999px;padding:2px 10px}
+.dx-l{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.dx-d{flex:none;color:var(--text-2);font-size:var(--fs-2)}
+.dx-list li.on{border-color:var(--brand-fill)}
+.dx-t{display:flex;align-items:center;gap:var(--sp-3);min-width:0}
+.dx-t .btn.ic .ico{width:16px;height:16px}
+.dx-s{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-2);color:var(--text-2)}
+.dx-s .ico{width:16px;height:16px}
+.dx-with{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);font-size:var(--fs-1);color:var(--text-2)}
+.dx-with:empty{display:none}
+.dx-c{display:inline-flex;align-items:center;gap:var(--sp-2);max-width:100%;border:0;border-radius:999px;padding:3px 10px;font:inherit;font-size:var(--fs-1);font-weight:700;color:var(--brand-ink);background:var(--brand-soft)}
+button.dx-c{cursor:pointer}
+.dx-c .ico{width:12px;height:12px;flex:none}
+.dx-off{display:flex;gap:var(--sp-3)}
+.dx-off .btn{flex:1}
+#dx-also-l{margin-top:var(--sp-3)}
+.cp-info .dx-with{margin-top:var(--sp-2)}
+.dx-go{display:flex;margin-inline-start:auto}
+.dx-add{border:1px dashed var(--border);border-radius:var(--r-4);padding:var(--sp-4)}
+/* ── עמידה ביעד (הדשבורד) ── */
+.yr-comply{margin-top:var(--sp-6);padding:var(--sp-5) var(--sp-6);border-radius:var(--r-5,18px);background:var(--slate-soft);display:flex;flex-direction:column;gap:var(--sp-4)}
+.yc-hd{display:flex;align-items:center;gap:var(--sp-3)}
+.yc-hd b{font-size:var(--fs-3);color:var(--text)}
+.yc-ic{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--brand-ink)}
+.yc-ic .ico{width:18px;height:18px}
+.yc-chip{margin-inline-start:auto;font-size:.8rem;font-weight:700;border-radius:999px;padding:4px 12px;background:var(--card)}
+.yc-chip.ok,.yc-n b.ok{color:var(--ok)} .yc-chip.bad,.yc-n b.bad{color:var(--bad)}
+.yc-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3);background:var(--card);border-radius:var(--r-4,14px);padding:var(--sp-4) var(--sp-3)}
+.yc-n{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:0}
+.yc-n+.yc-n{border-inline-start:1px solid var(--border)}
+.yc-n small{font-size:.78rem;color:var(--text-2)}
+.yc-n b{font-size:var(--fs-4);font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.yc-bar{height:8px;border-radius:999px;background:var(--card);overflow:hidden}
+.yc-bar i{display:block;height:100%;border-radius:999px}
+.yc-bar i.ok{background:var(--ok)} .yc-bar i.bad{background:var(--bad)}
+.yc-note{font-size:.8rem;color:var(--text-2)}
+.yr-comply.none .yc-note{margin-top:-4px}
+/* ── הצעת גיוס לפי הקטגוריות (התכנית) ── */
+.sg h2{display:flex;align-items:baseline;gap:var(--sp-4)}
+.sg-edit{flex:none;align-self:center}
+.sg h2 .sg-tot{white-space:nowrap}
+.sg-f>span{display:flex;align-items:center;gap:var(--sp-3)}
+.sg-f>span .ico{width:16px;height:16px;color:var(--slate)}
+.sg-tot{margin-inline-start:auto;font-size:var(--fs-2);font-weight:700;color:var(--slate);font-variant-numeric:tabular-nums}
+.sg-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)}
+@media (min-width:900px){.sg-grid{grid-template-columns:repeat(4,1fr)}}
+.sg-it{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"ic n" "ic v" "bar bar" "g g";gap:2px var(--sp-4);padding:var(--sp-4) var(--sp-5);border-radius:var(--r-4);background:var(--card-2);border:1px solid var(--border-2)}
+.sg-ic{grid-area:ic;align-self:center;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--slate-soft);color:var(--slate)}
+.sg-ic .ico{width:18px;height:18px}
+.sg-n{grid-area:n;font-size:var(--fs-2);font-weight:600;color:var(--text-2);min-width:0;line-height:1.25}
+.sg-v{grid-area:v;font-size:var(--fs-4);color:var(--brand-ink);font-variant-numeric:tabular-nums}
+.sg-bar{grid-area:bar;margin-top:var(--sp-3)}
+.sg-bar .btrack i{background:var(--gold)} .sg-it.done .sg-bar .btrack i{background:var(--ok)}
+.sg-g{grid-area:g;color:var(--text-3);font-size:var(--fs-1)}
+.sg-it.done{border-color:var(--ok)}
+/* ── פתקים ── */
+.notes{display:grid;gap:var(--sp-5)}
+.note-card{position:relative;border-radius:var(--r-5);padding:var(--sp-5);border:1px solid var(--border);min-height:96px}
+.note-card.dragging{opacity:var(--op-2)}
+.note-card > .grip{position:absolute;inset-inline-end:var(--sp-3);top:var(--sp-3);color:var(--text-3);touch-action:none;cursor:grab;padding:var(--sp-1)}
+.note-open{display:block;width:100%;text-align:start;background:none;border:0;cursor:pointer;padding:0}
+.note-open b{display:block;font-size:var(--fs-4);margin-inline-end:var(--sp-6);margin-bottom:var(--sp-3)}
+.note-body{display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;
+  font-size:var(--fs-3);color:var(--text-2)}
+.nc-sand{background:var(--nc-sand)} .nc-terra{background:var(--nc-terra)} .nc-sage{background:var(--nc-sage)}
+.nc-sky{background:var(--nc-sky)} .nc-rose{background:var(--nc-rose)} .nc-plum{background:var(--nc-plum)}
+.swatches{display:flex;gap:var(--sp-4);flex-wrap:wrap}
+.sw{width:36px;height:36px;border-radius:var(--r-7);border:2px solid var(--border);cursor:pointer;display:grid;place-items:center}
+.sw input{appearance:none;margin:0;width:100%;height:100%;border-radius:var(--r-7);cursor:pointer}
+.sw input:checked{box-shadow:0 0 0 3px var(--brand-ink)}
+.note-ta{min-height:220px}
+/* הפתק הפתוח — על כל המסך, בצבע הפתק; מעל הסרגל ומתחת לחלון האישור. */
+.note-full{position:fixed;inset:0;z-index:var(--z-3);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;
+  padding:calc(var(--sp-6) + env(safe-area-inset-top)) var(--sp-6) calc(var(--sp-6) + env(safe-area-inset-bottom))}
+.nf-in{width:100%;max-width:760px;display:flex;flex-direction:column;gap:var(--sp-5);min-height:100%;background:inherit}
+.nf-in > .rich-box{flex:1;display:flex;flex-direction:column}
+.nf-grow{flex:1}
+/* הסרגל שבתחתית הפתק — כמו בגוגל קיפ: צמוד לתחתית החלון גם בפתק ארוך, ברקע הפתק; השורה שנפתחת (עיצוב או צבע) — מעליו */
+.nf-foot{position:sticky;bottom:calc(-1 * (var(--sp-6) + env(safe-area-inset-bottom)));margin:0 calc(-1 * var(--sp-6)) calc(-1 * (var(--sp-6) + env(safe-area-inset-bottom)));
+  padding:var(--sp-3) var(--sp-6) calc(var(--sp-3) + env(safe-area-inset-bottom));background:inherit;border-top:1px solid rgba(0,0,0,.08);display:grid;gap:var(--sp-3)}
+.nf-pop{display:flex;gap:var(--sp-3);flex-wrap:wrap}
+.nf-pop[hidden]{display:none}
+.nf-tools{display:flex;align-items:center;gap:var(--sp-2)}
+.nf-ic{width:42px;height:42px;padding:0;border:0;border-radius:var(--r-7);display:grid;place-items:center;background:none;color:var(--text-2);cursor:pointer}
+.nf-ic .ico{width:22px;height:22px}
+.nf-ic.on{background:rgba(0,0,0,.08);color:var(--text)}
+.nf-close{border:0;background:none;font:inherit;font-size:var(--fs-4);font-weight:700;color:var(--text);padding:var(--sp-3) var(--sp-5);border-radius:var(--r-6);cursor:pointer}
+.nf-fmt{width:40px;height:36px;border:1px solid rgba(0,0,0,.12);border-radius:var(--r-4);background:rgba(255,255,255,.6);color:var(--text);font:inherit;font-size:var(--fs-4);cursor:pointer}
+.nf-fmt.on{background:rgba(0,0,0,.12)}
+.nf-btn{height:42px;min-width:42px;padding:0 var(--sp-5);border:0;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-6);background:rgba(0,0,0,.06);color:var(--text);
+  font:inherit;font-size:var(--fs-4);font-weight:700;cursor:pointer}
+/* כפתור אייקון בלבד (✕) — עיגול מלא, האייקון במרכזו ולא על קו הבסיס של הטקסט */
+.nf-btn:has(> .ico:only-child){width:42px;padding:0}
+.nf-title{border:0;background:none;font:inherit;font-size:var(--fs-6);font-weight:800;color:var(--text);outline:none;padding:var(--sp-3) 0}
+.nf-body{flex:1;min-height:50vh;border:0;background:none;font:inherit;font-size:var(--fs-4);line-height:1.7;color:var(--text);outline:none;resize:none;padding:0}
+.nf-title::placeholder,.nf-body::placeholder{color:var(--text-3)}
+
+/* סיכום הכרטיסים — עיגולים, כמו מצב ההלוואות בגיוס */
+.ln-dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--sp-5) var(--sp-3)}
+.ln-dot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-2);min-width:0}
+/* העיגול — בצבע האפליקציה, והחריג בצבעו: ירוק · אדום · זהב */
+.ln-dot-c{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--brand-fill) 28%,transparent)}
+.ln-dot-c b{font-size:var(--fs-5);font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;color:var(--brand-ink)}
+.ln-dot.bad b{color:var(--bad)}
+.ln-dot.ok b{color:var(--ok)}
+.ln-dot.gold b{color:var(--warn)}
+.ln-dot-t{font-size:var(--fs-2);font-weight:800;color:var(--text)}
+.ln-dot small{font-size:var(--fs-1);color:var(--text-3);font-weight:600;line-height:1.3}
+/* בכרטיסים — חמישה עיגולים בשורה אחת, מתחת לכלים, בקו מקווקו; VIP — בזהב הכוכב */
+.cs-dots{grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-4) var(--sp-2);margin-top:var(--sp-6);padding-top:var(--sp-6);border-top:1px dashed var(--border)}
+.cs-dots .ln-dot-c{width:min(60px,100%);height:auto;aspect-ratio:1}
+.cs-dots .ln-dot-c b{font-size:var(--fs-3)}
+.cs-dots .ln-dot-t{font-size:var(--fs-1)}
+.cs-dots small{font-size:11px}
+
+.ln-list-h h2{font-size:var(--fs-5);color:var(--brand-ink);margin:var(--sp-5) var(--sp-2) var(--sp-3);display:flex;align-items:center;gap:var(--sp-3)}
+/* העיגולים — כולם בצבע האפליקציה, והמספר בלבד בצבע המצב */
+/* מה שהסתיים — התחייבות שנגבתה: הנותר (0) בירוק, והשורה שקופה מעט — אינה בפעילות */
+.pl.done{opacity:.6}
+/* כרטיסים — בטלפון שורת המיון על כל הרוחב, והכפתורים ברוחב שווה */
+@media not all and (min-width:640px){ .list-tools .tools-row .seg{display:grid;flex:1 1 100%;width:100%} }
+.chip:has(input[type=radio]:checked){background:var(--brand-soft);border-color:var(--brand-ink);color:var(--brand-ink);font-weight:650}
+
+/* ── המסך הראשי — בחירת החלק: כרטיס לכל חלק ── */
+.home{display:flex;flex-direction:column;gap:var(--sp-5);padding-top:var(--sp-5)}
+.home-date{display:flex;flex-direction:column;gap:2px;margin:0 var(--sp-2)}
+.home-date b{font-size:var(--fs-5);color:var(--brand-ink)}
+.home-date span{color:var(--text-3);font-size:var(--fs-3)}
+.home-parts{display:grid;gap:var(--sp-5)}
+@media (min-width:640px){.home-parts{grid-template-columns:1fr 1fr}}
+.home-part{display:flex;align-items:center;gap:var(--sp-5);min-width:0;padding:var(--sp-6) var(--sp-5);border:1px solid var(--border);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);text-align:start;cursor:pointer}
+.home-part .ic{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--brand-fill);color:var(--on-brand)}
+.home-part .ic .ico{width:30px;height:30px}
+.home-part .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.home-part b{font-family:"Frank Ruhl Libre",serif;font-size:var(--fs-6);line-height:var(--lh-2);color:var(--text)}
+.home-part small{font-size:var(--fs-3);color:var(--text-3)}
+.home-part .go{flex:none;color:var(--text-3)}
+@media (hover:hover){.home-part:hover{border-color:var(--brand-fill)}}
+.hd-home{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);cursor:pointer}
+.hd-home .ico{width:20px;height:20px}
