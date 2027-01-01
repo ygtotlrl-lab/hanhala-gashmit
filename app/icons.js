@@ -27,6 +27,10 @@ var PATHS = {
   home:     '<path d="M4 10.8L12 4l8 6.8"/><path d="M6 9.4V19a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.4"/><path d="M10 20v-5.5h4V20"/>',
   gius:     '<path d="M12 11.5S7.5 8.8 7.5 5.9A2.4 2.4 0 0 1 12 4.6a2.4 2.4 0 0 1 4.5 1.3c0 2.9-4.5 5.6-4.5 5.6z"/><path d="M3.5 14.5h3l3.2 1.8h3.6a1.5 1.5 0 0 1 0 3H9.5"/><path d="M14.3 17.2l4.3-2.6a1.5 1.5 0 0 1 1.7 2.4L15 20.6a3 3 0 0 1-1.8.6H8.6L6.5 20h-3"/>',
   pay:      '<path d="M5.5 7.5H18a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6a2.5 2.5 0 0 1-2.5-2.5V6.5A2.5 2.5 0 0 1 6 4h10.5v3.5"/><path d="M20 12h-4a1.8 1.8 0 0 0 0 3.6h4"/>',
+  schar:    '<path d="M12 4.5L2.5 9 12 13.5 21.5 9z"/><path d="M6.5 11v5c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-5"/><path d="M21.5 9v5.5"/>',
+  ruchanit: '<path d="M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/>',
+  screen:   '<rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16.5V20"/>',
+  journal:  '<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6M9 11h4"/>',
   dash:     '<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l3.6-4.4"/><circle cx="12" cy="16" r="1.3"/><path d="M4 19.5h16"/>',
   cards:    '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.8" r="2.1"/><path d="M5.9 16.2c.7-1.4 1.8-2.1 3.1-2.1s2.4.7 3.1 2.1"/><path d="M14.6 10h3.9M14.6 13.6h2.6"/>',
   plan:     '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.8 13.8h2.4M13.8 13.8h2.4M7.8 16.8h2.4"/>',
@@ -88,8 +92,7 @@ shellIcon('share', icon('share')); // ייצוא התמונה (core/snap.js)
 ['bell', 'user', 'power', 'logout', 'plus', 'save'].forEach(function (n) { shellIcon(n, icon(n)); }); // הכניסה והמשתמשים וההתראות
 
 // אייקון לקטגוריה — לפי מילה בשם, כמו אמצעי התשלום; קטגוריה שאינה מוכרת — תגית.
-var SECTION_ICONS = [[/מגבי/, 'megaphone'], [/גביר/, 'star'], [/דינר|קמפיין/, 'coins'], [/חסד/, 'heart'],
-  [/תקציב|עירי/, 'building'], [/התוועדו|שבת|עליו?ת/, 'calendar'], [/הוראו?ת קבע|הו״ק/, 'repeat']];
+var SECTION_ICONS = [[/קבע/, 'repeat'], [/תרומ/, 'heart'], [/מגבי/, 'megaphone'], [/הקדש/, 'star'], [/פלעדזש/, 'target']];
 function sectionIcon(name) {
   for (var i = 0; i < SECTION_ICONS.length; i++) if (SECTION_ICONS[i][0].test(name || '')) return SECTION_ICONS[i][1];
   return 'tag';

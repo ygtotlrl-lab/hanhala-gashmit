@@ -18,7 +18,7 @@ import { shiftMonth, payIcon, payGridHTML, phoneDigits, phoneIntl, phoneJoin, ph
 import { $, checked, collectedForPledge, dmyDate, donorById, donorLeft, donorMatches, donorPaid,
          donorTotal, emptyBox, emptyHint, gSortPledges, gSortTxns, ils, initials, insert, leftForPledge,
          lookupLabels, monthAmount, nullable, pendRowKey, pledgeById, pledgeStatus, pledgesOfDonor, selectHTML,
-         donorNextDate, dateById, datesByMonth, dateOthers, dateUnlink, gSortDonors, softDelete, monthKeyOf, monthLabel, statusClass, clearedTag, isSo, soMonths, soPaidMonths, txnMuted, txnPaid, txnSoLabel, txnWhen, txnsOfDonor, txnsOfPledge, update, val } from '../domain.js';
+         donorNextDate, dateById, datesByMonth, dateOthers, dateUnlink, gSortDonors, softDelete, monthKeyOf, monthLabel, statusClass, isSo, soMonths, txnPaid, txnSoLabel, txnWhen, txnsOfDonor, txnsOfPledge, update, val } from '../domain.js';
 
 // ── הרשימה ──
 // אריחים — שלושה בשורה במסך רחב, אחד בטלפון. הכרטיס הפתוח — בחלון משלו מעל הרשימה (cardWinHTML);
@@ -173,8 +173,8 @@ function cardOpenHTML(d) {
 }
 
 // ── ציר התשלומים ──
-// כל תשלומי הכרטיס, מכל ההתחייבויות, לפי הזמן — החדש למעלה: כותרת לכל שנה ולכל חודש, וסכומם; הו״ק — שורה בכל חודש שנסלק,
-// ועד שנסלק הראשון — בחודש שבו נרשמה; ותשלומי החודש — «קבלה» של הליבה (receiptHTML), כמו תשלומי ההתחייבות:
+// כל תשלומי הכרטיס, מכל ההתחייבויות, לפי הזמן — החדש למעלה: כותרת לכל שנה ולכל חודש, וסכומם; הו״ק — שורה בכל חודש של ההוראה;
+// ותשלומי החודש — «קבלה» של הליבה (receiptHTML), כמו תשלומי ההתחייבות:
 // התאריך בצד · ההתחייבות, ומתחתיה אייקון האמצעי ושמו · הסכום בקצה; «לפני המעבר» בסוף.
 // סגור בכל פתיחת כרטיס (`cards.tlOpen`).
 var HEB_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
@@ -182,9 +182,8 @@ var HEB_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי'
 function tlRows(tx) {
   var out = [];
   tx.forEach(function (t) {
-    var paid = isSo(t) ? soPaidMonths(t) : [];
-    if (paid.length) paid.forEach(function (m) { out.push({ t: t, m: m, v: monthAmount(t, m) }); });
-    else out.push({ t: t, m: t.txn_month || '', v: isSo(t) ? 0 : +t.amount || 0 });
+    if (isSo(t)) soMonths(t).forEach(function (m) { out.push({ t: t, m: m, v: monthAmount(t, m) }); });
+    else out.push({ t: t, m: t.txn_month || '', v: +t.amount || 0 });
   });
   return out.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return a[0].m === b[0].m ? a[1] - b[1] : a[0].m < b[0].m ? 1 : -1; }).map(function (p) { return p[0]; });
 }
@@ -195,8 +194,7 @@ function tlRowsHTML(rows) {
       who: esc([p.pledge_type || '—', p.detail].filter(Boolean).join(' · ')) + pendTag(pendRowKey('hg_txns', t.client_id)),
       ico: icon(payIcon(t.method)), method: t.method || '—',
       sub: [txnSoLabel(t), t.note].filter(Boolean).map(esc).join(' · '),
-      tag: clearedTag(t),
-      muted: txnMuted(t), act: 'pay-edit', id: t.client_id };
+      act: 'pay-edit', id: t.client_id };
   })) + '</div>';
 }
 function timelineBodyHTML(tx) {
@@ -237,6 +235,7 @@ function cardInfoHTML(d) {
   datesByMonth(d.client_id).forEach(function (x) {
     var others = dateOthers(x, d.client_id);
     rows.push([dateKindLabel(x.kind) + (x.label ? ' — ' + x.label : ''), esc(hebFull(x.ddate)) + ' <small>' + esc(dmyDate(x.ddate)) + '</small>' +
+      (x.show && x.show !== x.label ? '<br><small>מוצג במסך: ' + esc(x.show) + '</small>' : '') +
       // תאריך של כמה כרטיסים — לחיצה על השם עוברת לכרטיס שלו
       (others.length ? '<div class="dx-with">משותף עם' + others.map(function (o) { return '<button class="dx-c" data-act="card-go" data-id="' + esc(o.client_id) + '">' + esc(o.name) + '</button>'; }).join('') + '</div>' : '')]);
   });
@@ -284,14 +283,13 @@ function pledgeGroupsHTML(pl, img) {
     (done.length ? '<div class="pl-sub">הסתיימו<span class="cnt">' + done.length + '</span></div>' + rows(done) : '');
 }
 
-// תשלומי ההתחייבות — «קבלה» של הליבה (receiptHTML), כמו תשלומי החודש בדשבורד: התאריך בצד · האמצעי, ומתחתיו ההערה והתגיות ·
-// והסכום בקצה (בהו״ק — מה שנסלק ממנה), ואייקון האמצעי לפני שמו; הו״ק שטרם נסלק ממנה חודש — תגית והסכום אפור. בתמונה — בלי לחיצה.
+// תשלומי ההתחייבות — «קבלה» של הליבה (receiptHTML), כמו תשלומי החודש בדשבורד: התאריך בצד · האמצעי, ומתחתיו ההערה ·
+// והסכום בקצה, ואייקון האמצעי לפני שמו. בתמונה — בלי לחיצה.
 function paysHTML(tx, img) {
   return '<div class="rc-list pl-pays">' + receiptHTML(tx.map(function (t) {
-    var tags = clearedTag(t);
     return { date: t.txn_date || t.txn_month, dateText: txnWhen(t), n: txnPaid(t) || t.amount,
       who: icon(payIcon(t.method)) + esc(t.method || '—') + pendTag(pendRowKey('hg_txns', t.client_id)),
-      sub: [txnSoLabel(t), t.note].filter(Boolean).map(esc).join(' · '), tag: tags, muted: txnMuted(t),
+      sub: [txnSoLabel(t), t.note].filter(Boolean).map(esc).join(' · '),
       act: img ? '' : 'pay-edit', id: t.client_id };
   })) + '</div>';
 }
@@ -358,6 +356,7 @@ function datesListHTML() {
     var b = function (act, ic, lab) { return '<button type="button" class="btn ghost sm ic" data-act="' + act + '" data-i="' + i + '" aria-label="' + lab + '" title="' + lab + '">' + icon(ic) + '</button>'; };
     return '<li' + (i === _dxEdit ? ' class="on"' : '') + '><div class="dx-t"><span class="dx-k">' + esc(dateKindLabel(x.kind)) + '</span><span class="dx-l">' + esc(x.label || '') + '</span>' +
       '<span class="dx-d">' + esc(hebFull(x.ddate)) + '</span>' + b('dx-edit', 'edit', 'עריכת התאריך') + b('dx-del', 'close', 'הסרה') + '</div>' +
+      (x.show && x.show !== x.label ? '<span class="dx-s">' + icon('screen') + esc(x.show) + '</span>' : '') +
       (x.also.length ? '<span class="dx-with">משותף עם' + dxChips(x.also) + '</span>' : '') +
       // תאריך משותף — ההסרה שואלת מאיפה
       (x.off ? '<span class="dx-off"><button type="button" class="btn ghost sm" data-act="dx-off" data-i="' + i + '" data-id="me">מהכרטיס הזה בלבד</button>' +
@@ -368,6 +367,7 @@ function datesRedraw() {
   var el = $('#dx-wrap'); if (el) el.innerHTML = datesListHTML();
   var n = $('#dx-n'); if (n) n.textContent = _dates.length;
   var a = $('#dx-also-l'); if (a) a.innerHTML = dxChips(_dxAlso, true);
+  dxShowAuto();
   var b = $('#dx-add-b'); if (b) b.innerHTML = _dxEdit >= 0 ? icon('save') + 'עדכון' : icon('plus') + 'הוספה';
 }
 // «מופיע גם בכרטיסים» — חיפוש כרטיס, וכל בחירה נוספת לרשימה והשדה מתרוקן
@@ -390,16 +390,36 @@ function datesToggle(btn) {
 }
 function dxFill(x) {
   var k = $('#dx-kind'); if (k) k.value = dateKindLabel(x ? x.kind : DATE_KINDS[0][0]);
-  var l = $('#dx-label'); if (l) l.value = x ? x.label || '' : '';
+  [['dx-label', 'label'], ['dx-show', 'show']].forEach(function (p) { var l = $('#' + p[0]); if (l) l.value = x ? x[p[1]] || '' : ''; });
   dpSet('dx', x ? x.ddate : '');
+  dxShowMode(!!(x && x.show && x.show !== x.label));
   _dxAlso = x ? x.also.slice() : [];
+}
+// השם לתצוגה במסך — מתמלא מהשם שבשדה «שם», וביום נישואין בלי שם — משמות הכרטיסים, והעיפרון פותח שדה לטקסט חופשי; שדה שרוקן חוזר לשם הרגיל
+function dxShowMode(free) {
+  var w = $('#dx-show-w'); if (!w) return;
+  w.classList.toggle('free', free);
+  if (!free) $('#dx-show').value = '';
+  dxShowAuto();
+}
+function dxShowAuto() {
+  var a = $('#dx-show-a'), w = $('#dx-show-w'); if (!a) return;
+  var t = val('dx-label');
+  if (!t && val('dx-kind') === dateKindLabel('wed')) t = [val('d-name')].concat(_dxAlso.map(function (id) { return (donorById(id) || {}).name; })).filter(Boolean).join(' ו');
+  a.textContent = t;
+  w.hidden = !t && !w.classList.contains('free');
+}
+function dxShowFree() {
+  var free = !$('#dx-show-w').classList.contains('free');
+  dxShowMode(free);
+  if (free) { var i = $('#dx-show'); i.value = $('#dx-show-a').textContent; i.focus(); }
 }
 function datesAdd() {
   var iso = val('dx-date'), kl = val('dx-kind'), kind = 'other';
   // הסוג נשמר במזהה ולא בתווית — השם שבבורר יכול להשתנות
   DATE_KINDS.forEach(function (k) { if (k[1] === kl) kind = k[0]; });
   if (!iso) { toast(MSG_PICK_DATE, null, 'warn'); return false; }
-  var x = { kind: kind, label: val('dx-label'), ddate: iso, also: _dxAlso.slice() };
+  var x = { kind: kind, label: val('dx-label'), show: val('dx-show') === val('dx-label') ? '' : val('dx-show'), ddate: iso, also: _dxAlso.slice() };
   if (_dxEdit >= 0) { x.client_id = _dates[_dxEdit].client_id; _dates[_dxEdit] = x; }
   else _dates.push(x);
   _dxEdit = -1;
@@ -431,10 +451,10 @@ function saveDates(id) {
     if (x) { if (o.all) softDelete('hg_dates', o.id); else dateUnlink(x, id); }
   });
   _dates.forEach(function (x) {
-    var row = { kind: x.kind, label: nullable(x.label), ddate: x.ddate, donor_ids: [id].concat(x.also) };
+    var row = { kind: x.kind, label: nullable(x.label), show: nullable(x.show), ddate: x.ddate, donor_ids: [id].concat(x.also) };
     var cur = x.client_id && dateById(x.client_id);
     if (!cur) { insert('hg_dates', row); return; }
-    var same = ['kind', 'label', 'ddate'].every(function (k) { return (cur[k] || null) === (row[k] || null); }) &&
+    var same = ['kind', 'label', 'show', 'ddate'].every(function (k) { return (cur[k] || null) === (row[k] || null); }) &&
       row.donor_ids.slice().sort().join() === (cur.donor_ids || []).slice().sort().join();
     if (!same) update('hg_dates', x.client_id, row);
   });
@@ -444,7 +464,7 @@ function formDonor(d) {
   var amb = lookupLabels(LK_AMBASSADOR);
   _dxOwner = d ? d.client_id : ''; _dxAlso = []; _dxEdit = -1; _dxOff = [];
   _dates = d ? datesByMonth(d.client_id).map(function (x) {
-    return { client_id: x.client_id, kind: x.kind, label: x.label || '', ddate: String(x.ddate).slice(0, 10), also: dateOthers(x, d.client_id).map(function (o) { return o.client_id; }) };
+    return { client_id: x.client_id, kind: x.kind, label: x.label || '', show: x.show || '', ddate: String(x.ddate).slice(0, 10), also: dateOthers(x, d.client_id).map(function (o) { return o.client_id; }) };
   }) : [];
   openModal(d ? TTL_DONOR_EDIT : TTL_DONOR_NEW,
     '<label class="fld"><span>שם *</span><input class="inp" id="d-name" value="' + esc(d ? d.name : '') + '"></label>' +
@@ -461,8 +481,10 @@ function formDonor(d) {
       '<span class="chev">' + icon('down') + '</span></button><div class="dx-body" hidden><div id="dx-wrap">' + datesListHTML() + '</div>' +
       '<div class="dx-add"><div class="f2">' +
         '<label class="fld"><span>סוג</span>' + selectHTML('dx-kind', DATE_KINDS.map(function (k) { return k[1]; }), DATE_KINDS[0][1], '') + '</label>' +
-        '<label class="fld"><span>שם</span><input class="inp" id="dx-label"></label>' +
-      '</div>' +
+        '<label class="fld"><span>שם</span><input class="inp" id="dx-label" data-inp="dx-label"></label>' +
+      '</div><div class="dx-show" id="dx-show-w" hidden>' + icon('screen') + '<span>מוצג במסך: <b id="dx-show-a"></b></span>' +
+        '<input class="inp" id="dx-show" aria-label="שם לתצוגה במסך" placeholder="שם לתצוגה במסך">' +
+        '<button type="button" class="btn ghost sm ic" data-act="dx-show" aria-label="שם אחר למסך" title="שם אחר למסך">' + icon('edit') + '</button></div>' +
       '<div class="f2 f2-tight dp-pair">' + datePairHTML('dx', '', { empty: true, start: '1980-01-01' }) + '</div>' +
       '<div class="fld"><span>מופיע גם בכרטיסים</span>' + comboHTML('donor-dates', { id: 'dx-also', label: 'מופיע גם בכרטיסים', placeholder: 'חיפוש כרטיס…' }) +
         '<div class="dx-with" id="dx-also-l"></div></div>' +
@@ -556,50 +578,12 @@ function savePledge(id, donorId) {
   return insert('hg_pledges', Object.assign({}, row, { donor_client_id: donorId }));
 }
 
-// ── הסליקה ──
-// בהו״ק בלבד — תיבה לכל חודש של ההוראה, וכל חודש מסומן כשהכסף נכנס: רק הוא נספר.
-// data-on — מה שסומן, גם כשהרשימה מצוירת מחדש באמצע הקלדת הפעימות.
-function soClrHTML(px, t) {
-  return '<div class="fld so-clr" id="' + px + '-so-clr" data-on="' + esc(((t && t.cleared_months) || []).join(',')) + '" hidden></div>';
-}
-function soFormMonths(px) {
-  var d = val(px + '-date'), n = readNum($('#' + px + '-so-n'), 0);
-  if (!d) return [];
-  if (checked(px + '-so-free')) n = 0;
-  else if (!(n >= 2 && n <= 120)) return [];
-  return soMonths({ txn_month: monthKeyOf(d), installments: n, method: METHOD_SO });
-}
-function soClrDraw(px) {
-  var box = $('#' + px + '-so-clr');
-  if (!box) return;
-  var so = isSoMethod(val(px + '-method')), ms = so ? soFormMonths(px) : [], on = box.dataset.on.split(','), year = '', pt = so && checked('t-so-uneq') && !checked('t-so-free') ? soParts() : [];
-  box.hidden = !ms.length;
-  box.innerHTML = '<span>נסלק</span>' + ms.map(function (m) {
-    var y = m.slice(0, 4), h = y === year ? '' : (year ? '</div>' : '') + '<small class="so-y">' + y + '</small><div class="chips">', c = on.indexOf(m) >= 0;
-    year = y;
-    return h + '<label class="chip' + (c ? ' on' : '') + '"><input type="checkbox" data-chg="so-clr" data-px="' + px + '" value="' + m + '"' + (c ? ' checked' : '') + '>' + '<span>' + HEB_MONTHS[+m.slice(5) - 1] + (pt[ms.indexOf(m)] ? '<small>' + ils(pt[ms.indexOf(m)]) + '</small>' : '') + '</span></label>';
-  }).join('') + (ms.length ? '</div>' : '') +
-    (ms.length && year !== ms[0].slice(0, 4) ? '<span class="hint">בדשבורד — עד סוף ' + ms[0].slice(0, 4) + '; בכרטיס — כל חודש שסומן</span>' : '');
-}
-function soClrPick(el) {
-  var box = $('#' + el.dataset.px + '-so-clr'), on = box.dataset.on.split(',').filter(function (m) { return m && m !== el.value; });
-  if (el.checked) on.push(el.value);
-  box.dataset.on = on.sort().join(',');
-  el.closest('.chip').classList.toggle('on', el.checked);
-}
-// החודשים לשמירה — מה שסומן ושייך להוראה; בתשלום רגיל — ריק.
-function readCleared(px, month, method, n) {
-  if (!isSoMethod(method)) return [];
-  return soPaidMonths({ txn_month: month, installments: n, method: method, cleared_months: $('#' + px + '-so-clr').dataset.on.split(',') });
-}
-
 // אמצעי התשלום — הרשת של הליבה (payGridHTML); הערך בשדה הנסתר <px>-method, והקוראים נשארים val().
 // בחירה — בליבה; ומה שתלוי באמצעי כאן: הו״ק פותח פעימות.
 function methodPick(el) {
   var h = coreMethodPick(el);
   if (!h) return;
   soToggle(h.value);
-  soClrDraw(h.id.split('-')[0]);
 }
 
 // ── תאריך ──
@@ -651,7 +635,6 @@ function soFreeToggle(px) {
   var on = checked(px + '-so-free'), lim = $('#' + px + '-so-lim');
   if (lim) lim.hidden = on;
   var a = $('#t-amount'); if (a) a.readOnly = !on; if (!on) soSync();
-  soClrDraw(px);
 }
 
 function uneqHTML(px, on) {
@@ -707,9 +690,8 @@ function payRow() {
   var when = { txn_date: val('t-date'), txn_month: monthKeyOf(val('t-date')) };
   if (!when.txn_date) bad(STEP_ERR.fld('תאריך'), 't-date');
   if (!ok) return null;
-  var row = { txn_month: when.txn_month, txn_date: when.txn_date, amount: amount, method: method, installments: n, parts: parts,
+  return { txn_month: when.txn_month, txn_date: when.txn_date, amount: amount, method: method, installments: n, parts: parts,
               note: nullable(val('t-note')) };
-  return Object.assign(row, { cleared_months: readCleared('t', when.txn_month, method, n) });
 }
 
 // ── תשלום חדש — בשלבים, כמו בבנק (core/steps.js): לאיזו התחייבות ⟵ איך שולם ⟵ פרטי התשלום ⟵ אישור ──
@@ -807,24 +789,21 @@ var ST_PAY = {
       stepsField(so ? 'כמה בסך הכל?' : 'כמה שולם?', '<input id="t-amount" data-amt type="text" inputmode="decimal" autocomplete="off" value="' + esc(t ? t.amount : so ? '' : left || '') + '"' + (lock ? ' readonly' : '') + '>',
         left > 0 ? 'נותר בהתחייבות ' + ils(left) : '') +
       whenHTML('t', t) +
-      stepsNote('t-note', t && t.note) +
-      soClrHTML('t', t);
+      stepsNote('t-note', t && t.note);
   },
-  wire: function () { soPartsDraw(); soClrDraw('t'); },
+  wire: function () { soPartsDraw(); },
   // מה שהוקלד נשמר גם כשעוד חסר משהו — חזרה לעמוד ממלאת אותו; השורה שנשמרת במסד — מ-payRow בלבד
   read: function (d) {
     d.method = val('t-method');
     var so = isSoMethod(d.method), free = so && checked('t-so-free'), uneq = so && !free && checked('t-so-uneq');
     d.t = { method: d.method, amount: readNum($('#t-amount'), 0) || '', installments: so && !free ? readNum($('#t-so-n'), 0) || null : null, free: free,
-            parts: uneq ? soParts() : null, txn_date: val('t-date'), note: val('t-note'),
-            cleared_months: $('#t-so-clr').dataset.on.split(',').filter(Boolean) };
+            parts: uneq ? soParts() : null, txn_date: val('t-date'), note: val('t-note') };
   },
   check: function (d) { d.row = payRow(); return !!d.row; },
   chip: function (d) { return d.row ? ils(d.row.amount) : ''; },
   sum: function (d) {
     var r = d.row, so = isSoMethod(r.method);
-    return [['כמה', ils(r.amount)]].concat(so ? [['פעימות', txnSoLabel(r)]] : [], [['מתי', r.txn_date ? stepsDay(r.txn_date) : monthLabel(r.txn_month)]], r.note ? [['הערה', r.note]] : [],
-      so ? [['נסלק', (r.cleared_months || []).map(monthLabel).join(' · ') || 'עוד לא']] : []);
+    return [['כמה', ils(r.amount)]].concat(so ? [['פעימות', txnSoLabel(r)]] : [], [['מתי', r.txn_date ? stepsDay(r.txn_date) : monthLabel(r.txn_month)]], r.note ? [['הערה', r.note]] : []);
   }
 };
 var PAY = {
@@ -872,5 +851,5 @@ function payNew(donorId, pledgeId) {
   stepsOpen(PAY, d);
 }
 
-export { cardDial, cardNoteSave, datesAdd, datesAlsoRm, datesDel, datesEdit, datesOff, datesToggle, cardRowsHTML, cardShare, formDonor, methodPick, payNew, formPay, formPledge, saveDonor, savePledge, soPartSet, soPartsDraw, soClrDraw, soClrPick, soFreeToggle, soSync, soUneqToggle, viewCards };
+export { cardDial, cardNoteSave, datesAdd, datesAlsoRm, datesDel, datesEdit, datesOff, datesToggle, dxShowAuto, dxShowFree, cardRowsHTML, cardShare, formDonor, methodPick, payNew, formPay, formPledge, saveDonor, savePledge, soPartSet, soPartsDraw, soFreeToggle, soSync, soUneqToggle, viewCards };
 

@@ -12,7 +12,7 @@ import { GAUTH_ACTIONS, gauthAccountOpen, gauthClientOpts, gauthGate, gauthHeade
 import { actWire, alertClose, ask, closeAsk, closeModal, comboFocus, comboInput, comboMake, comboMore, comboPick, dragCancel, dragDown, dragMove,
          dragUp, esc, goTake, lookupSeed, modalDismiss, openModal, scrollKeep, scrollPut, shellBare, swApply, swHideUpdate, toast, uiNoDialog } from '../core/ui.js';
 import { AREAS, HOME, PAY_TABS, KV_TABLE, MORE, MSG_DELETE_ACT, MSG_REMOVE_ACT, MSG_DEL_DONOR, MSG_DEL_LOOKUP,
-         MSG_DEL_NOTE, MSG_DEL_PLAN, MSG_DEL_PLEDGE, MSG_DEL_TASK,
+         MSG_DEL_NOTE, MSG_DEL_DED, MSG_DEL_PLAN, MSG_DEL_PLEDGE, MSG_DEL_TASK,
          MSG_NEED_VALUE, MSG_VALUE_EXISTS, PUSH_TABLES, SUPABASE_ANON_KEY, SUPABASE_URL, TABLES,
          TABS, APP_FIRST_MONTH, MSG_DELETED, MSG_GOAL_BONUS_SAVED, MSG_GOAL_DEFAULT_SAVED, MSG_REMOVED, MSG_SAVED_OK, MSG_TASK_SAVED, TTL_MORE } from './constants.js';
 import { S, shell, state } from './state.js';
@@ -25,11 +25,13 @@ import { cheerCheck, cheerMonth } from './cheer.js';
 import { motionHeld, motionLeft } from './motion.js';
 import { viewHome } from './screens/home.js';
 import { viewSalary } from './screens/salary.js';
+import { journalBody, journalShare, viewJournal } from './screens/journal.js';
+import { formCfg, formDed, formEv, saveCfg, saveDed, saveEv, scrAllToggle, scrPause, scrVipPause, scrLinkCopy, scrLiveMount, scrViewPut, scrWeekAll, viewScreen } from './screens/screen.js';
 import { viewDash } from './screens/dash.js';
 import { DATEPAIR_ACTIONS } from '../core/datepair.js';
-import { cardDial, cardNoteSave, datesToggle, datesAdd, datesAlsoRm, datesDel, datesEdit, datesOff, cardRowsHTML, cardShare, formDonor, methodPick, payNew, formPay, formPledge, saveDonor, savePledge, soPartSet, soPartsDraw, soSync,
-         soClrDraw, soClrPick, soFreeToggle, soUneqToggle, viewCards } from './screens/cards.js';
-import { formPlan, formSuggest, planShare, savePlan, saveSuggest, viewPlan } from './screens/plan.js';
+import { cardDial, cardNoteSave, datesToggle, datesAdd, datesAlsoRm, datesDel, datesEdit, datesOff, dxShowAuto, dxShowFree, cardRowsHTML, cardShare, formDonor, methodPick, payNew, formPay, formPledge, saveDonor, savePledge, soPartSet, soPartsDraw, soSync,
+         soFreeToggle, soUneqToggle, viewCards } from './screens/cards.js';
+import { formPlan, planShare, savePlan, viewPlan } from './screens/plan.js';
 import { dtClear, dtDay, dtDone, dtDow, dtInput, dtMon, dtToggle, formTask, saveTask, subAdd, subEdDot, subRm, taskStep, taskSubToggle, tasksBodyHTML, tasksShare, tasksStarRefresh, tasksStarred, viewTasks } from './screens/tasks.js';
 import { closeNoteFull, formNote, noteColorPick, viewNotes } from './screens/notes.js';
 import { formTargetBonus, formTargetDefault, lookupForm, saveTargetBonus, saveTargetDefault,
@@ -169,7 +171,7 @@ var VIEW_LOADING = '<div class="view-loading" role="status" aria-label="טוען
 // הכפתור הצף — הוספה במסך שיש בו מה להוסיף; בלוח הבקרה ובהגדרות אין.
 var FAB_ACT = { cards: 'donor-new', plan: 'plan-new', tasks: 'task-new', notes: 'note-new' };
 
-var VIEWS = { home: viewHome, sal: viewSalary, dash: viewDash, cards: viewCards, plan: viewPlan, tasks: viewTasks,
+var VIEWS = { home: viewHome, sal: viewSalary, journal: viewJournal, screen: viewScreen, dash: viewDash, cards: viewCards, plan: viewPlan, tasks: viewTasks,
               notes: viewNotes, settings: viewSettings };
 
 // ההגדרות — למנהלים בלבד, כמו בגיוס, וכך גם במסד (hg_is_admin): מי שאינו מנהל אינו רואה את המסך, ובמקומו — «חשבון» (התראות במכשיר ויציאה), בחלון.
@@ -224,13 +226,19 @@ function renderSoft() {
 function render() {
   renderShell();
   var ae = document.activeElement;
+  // יומן — שדה שמקלידים בו אינו נדרס בציור שאחרי הסנכרון; הוא נשמר בעצמו בהפסקת ההקלדה
+  var je = document.activeElement;
+  if (state.screen === 'journal' && S.lastViewKey === 'journal' && je && je.dataset && je.dataset.inp === 'j-body') return;
   // הערת הכרטיס — שדה שמקלידים בו אינו נדרס; הציור הבא, אחרי היציאה ממנו
   var ae = document.activeElement;
   if (ae && ae.dataset && ae.dataset.inp === 'card-note' && $('#view').contains(ae)) return;
   // חלון כרטיס שנבנה מחדש — הגלילה שבתוכו חוזרת למקומה
   var win = $('#view .card-win'), scr = win ? scrollKeep(win) : [];
-  $('#view').innerHTML = (VIEWS[state.screen] || viewHome)();
+  var html = (VIEWS[state.screen] || viewHome)();
+  // מסך התצוגה — «עכשיו במסך» נשאר במקומו, ודף התצוגה שבתוכו אינו נטען מחדש בכל ציור
+  if (state.screen === 'screen') scrViewPut($('#view'), html); else $('#view').innerHTML = html;
   scrollPut(scr);
+  if (state.screen === 'screen') scrLiveMount();
   // חלון «מועדפים» שפתוח מעל המשימות — מתעדכן עם המסך (סימון, השלמה, כוכב)
   if (state.screen === 'tasks') tasksStarRefresh();
   // קופצים לראש רק במעבר מסך — render נקראת גם מהבדיקה המחזורית, וגלילה ללא תנאי הייתה מקפיצה את המסך באמצע עבודה.
@@ -241,13 +249,15 @@ function render() {
 // כניסה למסך — לוח הבקרה והתכנית בחודש של היום; הכרטיסים בלי סינון, לפי א״ב ובלי כרטיס פתוח.
 function go(screen) {
   if (screen === 'account') { gauthAccountOpen(); return; }
-  if (screen === 'settings' && !gauthIsAdmin()) screen = HOME.id;
+  if ((screen === 'settings' || areaOf(screen) === 'pay') && !gauthIsAdmin()) screen = HOME.id;
   state.screen = screen;
   var m = monthKeyOf(dayToday());
   if (screen === 'dash') { state.month = m; state.dashPayAll = false; }
   if (screen === 'plan') { state.planMonth = m; state.planOpen = {}; }
   if (screen === 'cards') state.cards = { q: '', aff: '', pf: '', sort: 'abc', open: null, plOpen: null, tlOpen: false };
   if (screen === 'tasks') { state.tasks_ui.extra = ''; state.tasks_ui.q = ''; }
+  if (screen === 'journal') { state.jDay = dayToday(); state.jArc = false; state.jWho = ''; }
+  if (screen === 'screen') state.scrDay = dayToday();
   closeModal();
   render();
 }
@@ -304,7 +314,7 @@ var DOM_ACTIONS = {
   // התראות התשתית מנותבות במפה — הכפתור נבנה ב-JS, ומאזין ישיר עליו היה מחוץ למנגנון.
   'alert-close':         function (el) { alertClose(el); },
   'tab': function (el) { go(el.dataset.tab); },
-  'area': function (el) { AREAS.forEach(function (a) { if (a.id === el.dataset.area) go(a.first); }); },
+  'area': function (el) { AREAS.forEach(function (a) { if (a.id === el.dataset.area && a.first) go(a.first); }); },
   'more': function () {
     openModal('', '<div class="more-tiles">' + moreTabs().map(function (t) {
       return '<button data-act="tab" data-tab="' + t.id + '" class="' + (state.screen === t.id ? 'on' : '') + '">' +
@@ -356,6 +366,7 @@ var DOM_ACTIONS = {
   'card-call': function (el) { cardDial(el.dataset.id, 'tel'); },
   'card-wa': function (el) { cardDial(el.dataset.id, 'wa'); },
   'dx-del': function (el) { datesDel(el.dataset.i); },
+  'dx-show': function () { dxShowFree(); },
   'dx-edit': function (el) { datesEdit(el.dataset.i); },
   'dx-off': function (el) { datesOff(el.dataset.i, el.dataset.id); },
   'dx-also-rm': function (el) { datesAlsoRm(el.dataset.id); },
@@ -379,9 +390,6 @@ var DOM_ACTIONS = {
   'plan-new': function () { formPlan(null); },
   'plan-edit': function (el) { var r = findIn(state.plan, el.dataset.id); if (r) formPlan(r); },
   'plan-save': saver(savePlan, MSG_SAVED_OK),
-  // הצעת הגיוס לפי הקטגוריות — עריכת הסכומים
-  'sg-edit': function () { formSuggest(); },
-  'sg-save': saver(saveSuggest, MSG_SAVED_OK),
   'plan-del': function (el) { return delAsk(MSG_DEL_PLAN, 'hg_plan_items', el.dataset.id); },
   // ידני בלבד — השורה יורדת לתחתית ואינה נספרת בצפי ובבפועל.
   'plan-irr': function (el) {
@@ -425,6 +433,25 @@ var DOM_ACTIONS = {
 
 
   // ── שטרות ──
+  // ── יומן ──
+  'j-day': function (el) { state.jDay = el.dataset.day; state.jArc = false; render(); },
+  'j-arc': function () { state.jArc = !state.jArc; render(); },
+  'j-share': function () { return journalShare(state.jDay); },
+
+  // ── מסך התצוגה ──
+  'scr-day': function (el) { state.scrDay = el.dataset.day; render(); },
+  'scr-ded': function (el) { formDed(el.dataset.id || ''); },
+  'scr-ded-save': saver(saveDed, MSG_SAVED_OK),
+  'scr-del': function (el) { return delAsk(MSG_DEL_DED, 'hg_screen', el.dataset.id); },
+  'scr-ev': function (el) { formEv(el.dataset.key); },
+  'scr-pause': function (el) { return scrPause(el.dataset.key, el.dataset.id, el.dataset.day).then(function () { render(); }).catch(errToast); },
+  'scr-vip': function (el) { return scrVipPause(el.dataset.id).then(function () { render(); }).catch(errToast); },
+  'scr-week-all': function () { return scrWeekAll().then(function () { render(); }).catch(errToast); },
+  'scr-ev-save': function (el) { return runSave(function () { return saveEv(el.dataset.key); }, MSG_SAVED_OK); },
+  'scr-cfg': function () { formCfg(); },
+  'scr-cfg-save': function () { return runSave(saveCfg, MSG_SAVED_OK); },
+  'scr-link': function () { return scrLinkCopy(); },
+
   'note-new': function () { formNote(null); },
   'note-edit': function (el) { var n = findIn(state.notes, el.dataset.id); if (n) formNote(n); },
   'note-close': function () { return runSave(function () { return closeNoteFull(true); }, MSG_SAVED_OK); },
@@ -500,8 +527,10 @@ document.addEventListener('input', function (e) {
   if (el.dataset.inp === 'cards-q') { state.cards.q = el.value; cardsRefresh(); }
   if (el.dataset.inp === 'tasks-q') { state.tasks_ui.q = el.value; tasksRefresh(); }
   if (el.dataset.inp === 'dtp-time') dtInput(el);
-  if (el.dataset.inp === 'pay-so') { soPartsDraw(); soSync(); soClrDraw('t'); }
-  if (el.dataset.inp === 'so-part') { soPartSet(el); soClrDraw('t'); }
+  if (el.dataset.inp === 'dx-label') { dxShowAuto(); return; }
+  if (el.dataset.inp === 'j-body') { journalBody(el); return; }
+  if (el.dataset.inp === 'pay-so') { soPartsDraw(); soSync(); }
+  if (el.dataset.inp === 'so-part') soPartSet(el);
 });
 
 // Enter בשורת תת-משימה פותח את הבאה — ואינו שומר את הטופס
@@ -513,15 +542,17 @@ document.addEventListener('change', function (e) {
   var el = e.target;
   if (!el.dataset) return;
   if (el.dataset.chg === 'note-color') { noteColorPick(el.value); return; }
+  if (el.id === 'dx-kind') { dxShowAuto(); return; }
   if (el.dataset.inp === 'dtp-rep' || el.dataset.inp === 'dtp-c') { dtInput(el); return; }
   if (el.dataset.inp === 'card-note') { var pn = cardNoteSave(el); if (pn) pn.then(function () { render(); }).catch(errToast); return; }
+  if (el.dataset.chg === 'scr-all') { scrAllToggle(); return; }
+  if (el.dataset.chg === 'j-who') { state.jWho = el.value; state.jArc = false; render(); return; }
   if (el.dataset.chg === 'cards-aff') { state.cards.aff = el.value; cardsRefresh(); return; }
   if (el.dataset.chg === 'cards-pf') { state.cards.pf = el.value; cardsRefresh(); return; }
-  if (el.dataset.chg === 'so-uneq') { soUneqToggle(); soClrDraw('t'); return; }
+  if (el.dataset.chg === 'so-uneq') { soUneqToggle(); return; }
   if (el.dataset.chg === 'so-free') { soFreeToggle(el.dataset.px); return; }
-  if (el.dataset.chg === 'when-date') { soPartsDraw(); soClrDraw(el.dataset.px); return; }
+  if (el.dataset.chg === 'when-date') { soPartsDraw(); return; }
   // שייכות — בטופס הכרטיס; נשמרת עם השמירה.
-  if (el.dataset.chg === 'so-clr') { soClrPick(el); return; }
   if (el.dataset.chg === 'aff-pick') { var ch = el.closest('.chip'); if (ch) ch.classList.toggle('on', el.checked); return; }
 });
 

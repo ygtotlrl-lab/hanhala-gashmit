@@ -91,6 +91,11 @@ function datesByMonth(donorId) {
     .sort(function (a, b) { return sortCompare(a[0], b[0]); }).map(function (p) { return p[1]; });
 }
 function dateById(id) { return state.dates.filter(function (x) { return x.client_id === id; })[0] || null; }
+// השם לתצוגה במסך — מה שנכתב בו (`show`), ובלעדיו השם שבתאריך עצמו; וביום נישואין בלי שם — שמות הכרטיסים
+function dateShow(x) {
+  var s = String(x.show || '').trim() || String(x.label || '').trim();
+  return s || (x.kind === 'wed' ? (x.donor_ids || []).map(donorById).filter(Boolean).map(function (d) { return d.name; }).join(' ו') : '');
+}
 // הכרטיסים האחרים שהתאריך משותף איתם
 function dateOthers(x, donorId) {
   return (x.donor_ids || []).filter(function (id) { return id !== donorId; }).map(donorById).filter(Boolean);
@@ -164,15 +169,14 @@ function gSortPledges(list) {
 }
 
 // שורות תכנית — הרלוונטיות למעלה בסדר הרישום, ו«לא רלוונטי» למטה.
-// תכנית — קבוצה לכל קטגוריה, בסדר רשימת הקטגוריות שבהגדרות, ו«ללא קטגוריה» בסוף; בתוך הקבוצה — «לא רלוונטי» למטה,
+// תכנית — קבוצה לכל שגריר בסדר הא״ב, ו«ללא שגריר» בסוף; בתוך הקבוצה — «לא רלוונטי» למטה,
 // והשאר לפי שם הכרטיס בסדר הא״ב.
-var PLAN_NO_SEC = 'ללא קטגוריה';
-function planGroup(r) { return r.section || PLAN_NO_SEC; }
+function planGroup(r) { return r.ambassador || 'ללא שגריר'; }
 function gSortPlan(list) {
-  var secs = lookupLabels('section');
-  var si = function (r) { var i = r.section ? secs.indexOf(r.section) : -1; return i < 0 ? (r.section ? secs.length : secs.length + 1) : i; };
   return list.slice().sort(function (a, b) {
-    return (si(a) - si(b)) || sortCompare(a.section || '', b.section || '') || ((a.irrelevant ? 1 : 0) - (b.irrelevant ? 1 : 0)) ||
+    var aa = a.ambassador || '', ba = b.ambassador || '';
+    if (!aa !== !ba) return aa ? -1 : 1;
+    return sortCompare(aa, ba) || ((a.irrelevant ? 1 : 0) - (b.irrelevant ? 1 : 0)) ||
       sortCompare(donorName(a.donor_client_id) || '', donorName(b.donor_client_id) || '') || bySort(a, b);
   });
 }
@@ -264,7 +268,9 @@ function applyMirrorToState() {
   state.txns    = liveRows('hg_txns');
   state.plan    = liveRows('hg_plan_items');
   state.tasks   = liveRows('hg_tasks');
+  state.journal = liveRows('hg_journal');
   state.notes   = liveRows('hg_notes');
+  state.scrRows = liveRows('hg_screen');
 }
 
 // ── כתיבה מקומית ──
@@ -520,37 +526,22 @@ function donorPaid(id) { return sum(txnsOfDonor(id), txnPaid); }
 
 function donorLeft(id) { return sum(pledgesOfDonor(id), function (p) { return leftForPledge(p); }); }
 
-// החודש של תשלום — שדה משלו ולא נגזר מהתאריך: תשלום בלי תאריך עדיין שייך לחודש שבו נרשם.
-// הו״ק — רק חודש שסומן בו «נסלק», בחודש שלו, ובדשבורד — עד סוף השנה הלועזית שבה נרשם.
+// החודש של תשלום — שדה משלו ולא נגזר מהתאריך. כל תשלום נספר: רגיל — בחודשו, והו״ק — בכל אחד מחודשי ההוראה, בלי סימון ובלי סוף שנה.
 function monthTxns(m) {
-  return state.txns.filter(function (t) {
-    if (!isSo(t)) return t.txn_month === m;
-    return !!m && String(t.txn_month || '').slice(0, 4) === m.slice(0, 4) && soPaidMonths(t).indexOf(m) >= 0;
-  });
+  return state.txns.filter(function (t) { return isSo(t) ? soMonths(t).indexOf(m) >= 0 : t.txn_month === m; });
 }
 
 // ── הו״ק ──
 function isSo(t) { return +t.installments > 1 || isSoMethod(t.method); }
-// החודשים של ההוראה — חודש לכל פעימה מהחודש שבו נרשמה, גם מעבר לסוף השנה; וללא הגבלה — עד סוף השנה הלועזית.
+// החודשים של ההוראה — חודש לכל פעימה מהחודש שבו נרשמה; וללא הגבלה — עד החודש של היום.
 function soMonths(t) {
-  var m = t.txn_month, n = +t.installments > 1 ? +t.installments : 0, out = [];
+  var m = t.txn_month, n = +t.installments > 1 ? +t.installments : 0, out = [], now = monthKeyOf(dayToday());
   if (!m) return out;
-  if (!n) n = 13 - +m.slice(5, 7);
-  for (var i = 0; i < n; i++) out.push(shiftMonth(m, i));
+  for (var i = 0; n ? i < n : !i || shiftMonth(m, i) <= now; i++) out.push(shiftMonth(m, i));
   return out;
 }
-// החודשים שסומנו «נסלק» (`cleared_months`)
-function soPaidMonths(t) {
-  var c = t.cleared_months || [];
-  return soMonths(t).filter(function (m) { return c.indexOf(m) >= 0; });
-}
-// הסכום שהתקבל — תשלום רגיל במלואו, ובהו״ק — הפעימות של החודשים שסומנו; ממנו הנגבה והיתרה בהתחייבות ובכרטיס.
-function txnPaid(t) {
-  if (!isSo(t)) return num(t.amount);
-  var p = soPaidMonths(t), n = +t.installments || 0;
-  if (n > 1 && p.length === n) return num(t.amount);
-  return Math.round(sum(p, function (m) { return monthAmount(t, m); }) * 100) / 100;
-}
+// הסכום של תשלום — במלואו; והו״ק ללא הגבלה — הפעימה בכל חודש שעבר.
+function txnPaid(t) { return isSo(t) && !(+t.installments > 1) ? num(t.amount) * soMonths(t).length : num(t.amount); }
 
 // הסכום של תשלום בחודש — ובהו״ק הפעימה שלו; בלי חודש — הפעימה הראשונה.
 // פעימות שאינן שוות — הסכום של כל אחת שמור (`parts`), לפי הסדר.
@@ -574,14 +565,6 @@ function txnSoLabel(t) {
   if (!(n > 1)) return isSoMethod(t.method) ? 'ללא הגבלה · ' + ils(num(t.amount)) + ' לחודש' : '';
   return t.parts ? n + ' פעימות · ' + partsLabel(t.parts) : n + ' × ' + ils(monthAmount(t));
 }
-
-// תגית הסליקה בשורת תשלום — בהו״ק בלבד: כמה חודשים נסלקו.
-function clearedTag(t) {
-  if (!isSo(t)) return '';
-  var k = soPaidMonths(t).length, n = +t.installments || 0;
-  return '<span class="rc-tag">' + (!k ? 'טרם נסלק' : n > 1 ? 'נסלקו ' + k + ' מתוך ' + n : k === 1 ? 'נסלק חודש אחד' : 'נסלקו ' + k + ' חודשים') + '</span>';
-}
-function txnMuted(t) { return isSo(t) && !soPaidMonths(t).length; }
 
 // מתי — התאריך; תשלום בלי תאריך הוא מה שנגבה לפני המעבר לאפליקציה.
 function txnWhen(t) {
@@ -637,7 +620,7 @@ function planPays(m, grp) {
     var own = rows.filter(function (x) { return x.donor_client_id === t.donor_client_id; });
     if (!own.length) return false;
     if (grp == null) return true;
-    var p = pledgeById(t.pledge_client_id), g = planGroup({ section: p && p.section });
+    var p = pledgeById(t.pledge_client_id), g = planGroup({ ambassador: p && p.ambassador });
     if (!own.some(function (x) { return planGroup(x) === g; })) g = planGroup(own.filter(function (x) { return !x.irrelevant; })[0] || own[0]);
     return g === grp;
   });
@@ -813,7 +796,7 @@ function payGridHTML(target, cur) {
   return payMethodsHTML({ target: target, cur: cur, extra: PAY_OTHER.map(function (x) { return x[0]; }), ico: function (l) { return icon(payIcon(l)); } });
 }
 
-export { payIcon, payGridHTML, clearedTag, isSo, soMonths, soPaidMonths, txnMuted, txnPaid, pauseBtnHTML, pauseTagHTML, phoneDigits, phoneIntl, phoneJoin, phoneSplit, phoneTel, phoneWa, assigneeList, assigneeNames, settingJson, donorNextDate, DONOR_DATE_KINDS, dateById, datesByMonth, datesOf, dateOthers, dateUnlink, $, applyMirrorToState, checked, collectedForPledge, datalistHTML, dmyDate, donorById,
+export { dateShow, payIcon, payGridHTML, isSo, soMonths, txnPaid, pauseBtnHTML, pauseTagHTML, phoneDigits, phoneIntl, phoneJoin, phoneSplit, phoneTel, phoneWa, assigneeList, assigneeNames, settingJson, donorNextDate, DONOR_DATE_KINDS, dateById, datesByMonth, datesOf, dateOthers, dateUnlink, $, applyMirrorToState, checked, collectedForPledge, datalistHTML, dmyDate, donorById,
          donorFieldHTML, donorLeft, donorMatches, donorName, donorNewCancel, donorNewSave, donorPaid,
          donorTotal, emptyBox, emptyHint, gSortDonors, gSortGroups, gSortPlan, planGroup, gSortPledges,
          gSortNotes, gSortTasks, gSortTxns, ils, initials, insert, leftForPledge, listDef, lookupById, lookupLabels,

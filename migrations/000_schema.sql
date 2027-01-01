@@ -17,6 +17,8 @@ create table if not exists public.hg_donors (
   ambassador text,
   starred boolean not null default false,
   is_general boolean not null default false,
+  -- מסך התצוגה — כרטיס VIP ששוחרר ל«לזכות השותפים»; ברירת המחדל — מושהה
+  screen_on boolean not null default false,
   constraint hg_donors_pkey PRIMARY KEY (client_id),
   constraint hg_donors_name_req CHECK ((COALESCE(deleted, false) OR (name <> ''::text)))
 );
@@ -144,15 +146,12 @@ create table if not exists public.hg_txns (
   txn_month text,
   installments integer,
   parts jsonb,
-  -- הו״ק — החודשים שנסלקו (YYYY-MM); רק הם נספרים
-  cleared_months text[] not null default '{}',
   constraint hg_txns_pkey PRIMARY KEY (client_id),
   constraint hg_txns_donor_fk FOREIGN KEY (donor_client_id) REFERENCES hg_donors(client_id) ON DELETE RESTRICT,
   constraint hg_txns_pledge_fk FOREIGN KEY (pledge_client_id) REFERENCES hg_pledges(client_id) ON DELETE RESTRICT,
-  constraint hg_txns_amount_check CHECK ((amount > (0)::numeric)),
+  constraint hg_txns_amount_check CHECK ((amount <> (0)::numeric)),
   constraint hg_txns_parts_check CHECK (((parts IS NULL) OR ((jsonb_typeof(parts) = 'array'::text) AND (jsonb_array_length(parts) = installments)))),
   constraint hg_txns_installments_check CHECK (((installments IS NULL) OR (installments >= 2))),
-  constraint hg_txns_cleared_months_check CHECK ((array_to_string(cleared_months, ',') ~ '^([0-9]{4}-(0[1-9]|1[0-2])(,|$))*$'::text)),
   constraint hg_txns_txn_month_check CHECK (((txn_month IS NULL) OR (txn_month ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text))),
   constraint hg_txns_when_req CHECK ((deleted OR ((txn_month IS NOT NULL) AND (txn_date IS NOT NULL))))
 );
@@ -229,7 +228,7 @@ alter table public.hg_donors enable row level security;
 drop policy if exists hg_donors_users on public.hg_donors;
 create policy hg_donors_users on public.hg_donors as permissive for all to authenticated using ((select hg_is_user())) with check ((select hg_is_user()));
 alter table public.hg_lookups enable row level security;
--- הרשימות וההגדרות — הכתיבה למנהל בלבד, כמו מסך ההגדרות; ומה שנערך מחוץ לו נשאר לכל משתמש: הצעת הגיוס שבתכנית (cat_suggest).
+-- הרשימות וההגדרות — הכתיבה למנהל בלבד, כמו מסך ההגדרות; ומה שנערך מחוץ לו נשאר לכל משתמש: מסך התצוגה (screen_cfg · screen_code).
 drop policy if exists hg_lookups_users on public.hg_lookups;
 drop policy if exists hg_lookups_read on public.hg_lookups;
 drop policy if exists hg_lookups_ins on public.hg_lookups;
@@ -252,8 +251,8 @@ drop policy if exists hg_settings_read on public.hg_settings;
 drop policy if exists hg_settings_ins on public.hg_settings;
 drop policy if exists hg_settings_upd on public.hg_settings;
 create policy hg_settings_read on public.hg_settings as permissive for select to authenticated using ((select hg_is_user()));
-create policy hg_settings_ins on public.hg_settings as permissive for insert to authenticated with check ((select hg_is_user()) and (key in ('last_changed', 'data_era', 'cat_suggest') or (select hg_is_admin())));
-create policy hg_settings_upd on public.hg_settings as permissive for update to authenticated using ((select hg_is_user())) with check ((select hg_is_user()) and (key in ('last_changed', 'data_era', 'cat_suggest') or (select hg_is_admin())));
+create policy hg_settings_ins on public.hg_settings as permissive for insert to authenticated with check ((select hg_is_user()) and (key in ('last_changed', 'data_era', 'screen_cfg', 'screen_code') or (select hg_is_admin())));
+create policy hg_settings_upd on public.hg_settings as permissive for update to authenticated using ((select hg_is_user())) with check ((select hg_is_user()) and (key in ('last_changed', 'data_era', 'screen_cfg', 'screen_code') or (select hg_is_admin())));
 alter table public.hg_tasks enable row level security;
 drop policy if exists hg_tasks_users on public.hg_tasks;
 create policy hg_tasks_users on public.hg_tasks as permissive for all to authenticated using ((select hg_is_user())) with check ((select hg_is_user()));
@@ -306,6 +305,7 @@ create table if not exists public.hg_dates (
   client_id text not null,
   kind text not null,
   label text,
+  show text,
   ddate date not null,
   donor_ids text[] not null,
   deleted boolean not null default false,
@@ -327,3 +327,73 @@ drop trigger if exists hg_dates_history on public.hg_dates;
 create trigger hg_dates_history AFTER INSERT OR DELETE OR UPDATE ON public.hg_dates FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
 drop trigger if exists a_lww_guard on public.hg_dates;
 create trigger a_lww_guard BEFORE UPDATE ON public.hg_dates FOR EACH ROW EXECUTE FUNCTION sh_lww_guard();
+
+-- היומן אישי — כל משתמש קורא וכותב את שלו, והמנהל קורא את כולם (hg_is_admin)
+create table if not exists public.hg_journal (
+  client_id text not null,
+  owner text not null,
+  jday date not null,
+  section text not null,
+  body text not null default ''::text,
+  deleted boolean not null default false,
+  deleted_at timestamp with time zone,
+  deleted_by text,
+  created_at timestamp with time zone not null default now(),
+  updated_at bigint not null,
+  constraint hg_journal_pkey PRIMARY KEY (client_id)
+);
+create unique index if not exists hg_journal_day_section ON public.hg_journal USING btree (owner, jday, section) WHERE (NOT deleted);
+revoke all on table public.hg_journal from anon, authenticated;
+grant select, insert, update on table public.hg_journal to authenticated;
+grant all on table public.hg_journal to service_role;
+alter table public.hg_journal enable row level security;
+drop policy if exists hg_journal_select on public.hg_journal;
+drop policy if exists hg_journal_insert on public.hg_journal;
+drop policy if exists hg_journal_update on public.hg_journal;
+create policy hg_journal_select on public.hg_journal as permissive for select to authenticated
+  using ((select hg_is_user()) and (owner = lower((select auth.jwt()) ->> 'email') or (select hg_is_admin())));
+create policy hg_journal_insert on public.hg_journal as permissive for insert to authenticated
+  with check ((select hg_is_user()) and owner = lower((select auth.jwt()) ->> 'email'));
+create policy hg_journal_update on public.hg_journal as permissive for update to authenticated
+  using ((select hg_is_user()) and owner = lower((select auth.jwt()) ->> 'email'))
+  with check ((select hg_is_user()) and owner = lower((select auth.jwt()) ->> 'email'));
+drop trigger if exists hg_journal_history on public.hg_journal;
+create trigger hg_journal_history AFTER INSERT OR DELETE OR UPDATE ON public.hg_journal FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
+drop trigger if exists a_lww_guard on public.hg_journal;
+create trigger a_lww_guard BEFORE UPDATE ON public.hg_journal FOR EACH ROW EXECUTE FUNCTION sh_lww_guard();
+
+-- מסך התצוגה («יש קונה עולמו»): הקדשות ידניות (ded) והתערבות באירוע אוטומטי של יום (ev — הסתרה או שעות); השאר נגזר מהכרטיסים.
+create table if not exists public.hg_screen (
+  client_id text not null,
+  kind text not null,
+  sday date not null,
+  all_day boolean not null default true,
+  t_from text,
+  t_to text,
+  head text not null default ''::text,
+  body text not null default ''::text,
+  donor_client_id text,
+  ev_key text,
+  hidden boolean not null default false,
+  deleted boolean not null default false,
+  deleted_at timestamp with time zone,
+  deleted_by text,
+  created_at timestamp with time zone not null default now(),
+  updated_at bigint not null,
+  constraint hg_screen_pkey PRIMARY KEY (client_id),
+  constraint hg_screen_kind CHECK (kind in ('ded','ev')),
+  constraint hg_screen_ev_key CHECK (kind <> 'ev' OR ev_key IS NOT NULL),
+  constraint hg_screen_times CHECK (all_day OR (t_from ~ '^[0-2][0-9]:[0-5][0-9]$' AND t_to ~ '^[0-2][0-9]:[0-5][0-9]$' AND t_from < t_to)),
+  constraint hg_screen_donor_fk FOREIGN KEY (donor_client_id) REFERENCES public.hg_donors(client_id) ON DELETE RESTRICT
+);
+revoke all on table public.hg_screen from anon, authenticated;
+grant select, insert, update on table public.hg_screen to authenticated;
+grant all on table public.hg_screen to service_role;
+alter table public.hg_screen enable row level security;
+drop policy if exists hg_screen_users on public.hg_screen;
+create policy hg_screen_users on public.hg_screen as permissive for all to authenticated using ((select hg_is_user())) with check ((select hg_is_user()));
+drop trigger if exists hg_screen_history on public.hg_screen;
+create trigger hg_screen_history AFTER INSERT OR DELETE OR UPDATE ON public.hg_screen FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
+drop trigger if exists a_lww_guard on public.hg_screen;
+create trigger a_lww_guard BEFORE UPDATE ON public.hg_screen FOR EACH ROW EXECUTE FUNCTION sh_lww_guard();
+create index if not exists hg_screen_sday on public.hg_screen (sday) where not deleted;

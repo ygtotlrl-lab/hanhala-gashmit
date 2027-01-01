@@ -45,7 +45,7 @@ var CORE = [
   './app/screens/cards.js',
   './app/screens/dash.js',
   './app/screens/plan.js',
-  './app/screens/home.js',
+  './app/screens/home.js', './app/screens/journal.js', './app/screens/screen.js',
   './app/screens/settings.js',
   './app/screens/notes.js',
   './app/screens/salary.js',

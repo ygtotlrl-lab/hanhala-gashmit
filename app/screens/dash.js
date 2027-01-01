@@ -57,12 +57,12 @@ function groupBy(list, pick, fallback, m) {
 function pledgeField(t, f) { var p = pledgeById(t.pledge_client_id); return p ? p[f] : ''; }
 
 // שורה רזה אחת: (אייקון) שם · פס · אחוז · סכום — עמודות משותפות, והפסים מתחילים ונגמרים באותו קו.
-function breakdownHTML(rows, total, withIcon) {
+function breakdownHTML(rows, total, ico) {
   if (!rows.length) return emptyBox('dash', 'אין עדיין תשלומים בחודש זה');
   return '<div class="brk">' + rows.map(function (r) {
     var share = total > 0 ? r.total / total * 100 : 0;
     return '<div class="brk-row"><span class="brk-lab">' +
-      (withIcon ? '<span class="brk-ic">' + icon(sectionIcon(r.key)) + '</span>' : '') +
+      '<span class="brk-ic">' + icon(ico(r.key)) + '</span>' +
       '<b>' + esc(r.key) + '</b></span>' +
       '<span class="brk-bar">' + bar(share.toFixed(1)) + '</span>' +
       '<span class="brk-pct nb">' + share.toFixed(0) + '%</span>' +
@@ -165,14 +165,15 @@ function viewDash() {
 
   h += yearHTML(m);
 
-  // הפילוח — לפי הקטגוריה של ההתחייבות (אין פילוח שגרירים: התכנית והדשבורד לפי הקטגוריות)
-  h += '<section class="card"><h2>פילוח קטגוריות</h2>' +
-      breakdownHTML(groupBy(txns, function (t) { return pledgeField(t, 'section'); }, 'ללא קטגוריה', m), collected, true) +
-    '</section>';
+  h += '<div class="grid2"><section class="card"><h2>פילוח קטגוריות</h2>' +
+      breakdownHTML(groupBy(txns, function (t) { return pledgeField(t, 'section'); }, 'ללא קטגוריה', m), collected, sectionIcon) +
+    '</section>' +
+    '<section class="card"><h2>פילוח שגרירים</h2>' +
+      breakdownHTML(groupBy(txns, function (t) { return pledgeField(t, 'ambassador'); }, 'ללא שגריר', m), collected, function () { return 'user'; }) +
+    '</section></div>';
 
   h += '<section class="card"><h2>משימות בעבודה</h2>' + tasksHTML() + '</section>';
 
-  // בהו״ק — רק חודש שנסלק מגיע לכאן.
   // שלושה אחרונים, והשאר בלחיצה — הרשימה המלאה ארוכה מדי לראש הלוח.
   var list = gSortTxns(txns), shown = state.dashPayAll ? list : list.slice(0, 3);
   h += '<section class="card"><h2>תשלומי החודש<span class="cnt">' + list.length + '</span></h2>';
