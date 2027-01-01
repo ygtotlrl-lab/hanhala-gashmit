@@ -602,3 +602,76 @@ button.dx-c{cursor:pointer}
 .scr-act .ico{width:16px;height:16px;flex:none}
 @media (hover:hover){.scr-act:hover{border-color:var(--brand-fill);color:var(--brand-ink)}}
 @media (max-width:639px){.scr-acts{grid-template-columns:1fr 1.7fr 1fr;gap:var(--sp-2)}}
+/* ── המשכורות ── */
+.sal-top{text-align:center;margin-bottom:var(--sp-5)}
+.sal-top small{display:block;color:var(--text-3);font-size:var(--fs-3)}
+.sal-top b{font-size:34px;line-height:1.2;color:var(--brand-ink);font-variant-numeric:tabular-nums}
+.sal-top + .hero-stats{margin-bottom:var(--sp-5)}
+.sal-row{display:flex;align-items:center;gap:var(--sp-4);border-bottom:1px solid var(--border-2)}
+.sal-row:last-child{border-bottom:0}
+.sal-ok{flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:2px solid var(--border);border-radius:50%;background:none;color:transparent;cursor:pointer}
+.sal-ok .ico{width:18px;height:18px}
+.sal-ok.on{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.sal-main{flex:1;min-width:0;display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-4) 0;border:0;background:none;text-align:start;cursor:pointer}
+.sal-main>span:first-child{flex:1;min-width:0}
+.sal-main b{display:block;font-weight:650}
+.sal-main small{display:block;color:var(--text-3);font-size:var(--fs-2)}
+.sal-fig{flex:none;text-align:end;font-variant-numeric:tabular-nums}
+.sal-fig small.down{color:var(--bad)} .sal-fig small.up{color:var(--ok)}
+.sal-al div{display:flex;align-items:center;gap:var(--sp-3);color:var(--warn);font-size:var(--fs-3);padding:var(--sp-2) 0}
+.sal-al .ico{flex:none;width:18px;height:18px}
+.sal-dl{display:grid;grid-template-columns:auto 1fr;gap:var(--sp-3) var(--sp-5);margin:var(--sp-4) 0;font-size:var(--fs-3)}
+.sal-dl dt{color:var(--text-3)}
+.sal-dl dd{margin:0;text-align:end;font-weight:600;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.sal-open{display:flex;justify-content:center}
+.sal-flt{gap:var(--sp-4);margin-bottom:var(--sp-5)}
+.sal-ch{display:flex;align-items:flex-end;gap:var(--sp-2);margin-top:var(--sp-6);overflow-x:auto}
+.sal-ch button{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;cursor:pointer;font-size:var(--fs-1);color:var(--text-3)}
+.sal-ch i{display:block;width:70%;max-width:40px;background:var(--brand-fill)}
+.sal-ch i.d{background:var(--gold);border-radius:6px 6px 0 0}
+.sal-ch span{margin-top:var(--sp-2);white-space:nowrap}
+.sal-lg{display:flex;justify-content:center;gap:var(--sp-5);margin-top:var(--sp-4);font-size:var(--fs-2);color:var(--text-2)}
+.sal-lg i{display:inline-block;width:10px;height:10px;margin-inline-end:var(--sp-2);border-radius:3px;background:var(--brand-fill)}
+.sal-lg i.d{background:var(--gold)}
+/* ── הו״ק ── */
+.so-seg button{padding-inline:var(--sp-2);font-size:var(--fs-2)}
+.so-prog{display:flex;align-items:center;gap:var(--sp-4);font-size:var(--fs-2);color:var(--text-2)}
+.so-prog .btrack{flex:1}
+.so-row{cursor:pointer}
+.so-row.end-st{opacity:.65}
+.so-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-5)}
+.so-h{margin:var(--sp-5) 0 var(--sp-3);font-size:var(--fs-4);color:var(--brand-ink)}
+.set-h{margin:var(--sp-6) var(--sp-2) var(--sp-4);font-size:var(--fs-5);color:var(--brand-ink)}
+.so-x .ico{width:16px;height:16px}
+.list-tools .search-box{display:block;margin:var(--sp-5) 0 var(--sp-4)}
+/* ── פרנס היום ── */
+@font-face{font-family:"Suez One";font-weight:400;font-display:swap;src:url(fonts/suez-one-hebrew.woff2) format("woff2")}
+.pn-top{display:flex;flex-wrap:wrap;gap:var(--sp-4);margin-bottom:var(--sp-5)}
+.pn-top .btn{flex:1 1 150px;justify-content:center}
+.pn-row{cursor:pointer}
+.pn-day{flex:none;width:52px;text-align:center}
+.pn-day b{display:block;font-size:var(--fs-5);color:var(--brand-ink);line-height:1.2}
+.pn-day small{color:var(--text-3);font-size:var(--fs-1)}
+.pn-c{margin-top:var(--sp-3)}
+.pn-row .end{display:flex;flex-direction:column;align-items:flex-end}
+.pn-row .main b{white-space:normal;overflow:visible}
+.pn-y{display:flex;align-items:center;gap:var(--sp-4);margin-bottom:var(--sp-4)}
+.pn-y b{flex:none;min-width:76px}
+.pn-y .inp{flex:1;min-width:0}
+.pn-y .btn{flex:none}
+.ct-w{display:grid;gap:var(--sp-5)}
+.ct-prev{justify-self:center;border:1px solid var(--border);line-height:0}
+/* התעודה — במידות העיצוב (595.5×842.25 נקודות), כפול --k */
+.cert{--k:.5px;position:relative;width:calc(595.5*var(--k));height:calc(842.25*var(--k));overflow:hidden;background:#fff;color:#3a2e1f;font-family:"Frank Ruhl Libre",serif;direction:rtl;text-align:center;line-height:1.35}
+.cert img{position:absolute;inset:0;width:100%;height:100%}
+.cert p{margin:0}
+.c-d,.c-t,.c-h,.c-n,.c-y{position:absolute;left:12%;right:12%}
+.c-d{top:calc(93*var(--k));font-size:calc(12*var(--k));color:#6f6453}
+.c-t{top:calc(231*var(--k));font:400 calc(57*var(--k))/1.35 "Suez One","Frank Ruhl Libre",serif;color:#b88e55}
+.c-h{top:calc(352*var(--k));font-size:calc(19.500*var(--k));line-height:1.45}
+.c-n{top:calc(446*var(--k));height:calc(172*var(--k));display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.c-n b{font:400 calc(50*var(--k))/1.25 "Suez One","Frank Ruhl Libre",serif;color:#b88e55}
+.c-n span{margin-top:calc(6*var(--k));font-size:calc(20.500*var(--k))}
+.c-y{top:calc(699*var(--k));font-size:calc(16.500*var(--k));font-weight:700;color:#b88e55}
+.snap .cert-out{margin:calc(-1*var(--sp-7))}
+.snap .cert{--k:1.209px}

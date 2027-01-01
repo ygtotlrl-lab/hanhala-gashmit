@@ -1,9 +1,9 @@
-// app/screens/screen.js — מסך התצוגה («יש קונה עולמו»): מה מוצג במסך בכל יום, וההגדרות שלו
+// app/screens/screen.js — מסך התצוגה: מה מוצג במסך בכל יום, וההגדרות שלו
 // האירועים — ימי ההולדת והתאריכים הנוספים (`hg_dates`) מהכרטיסים, לפי התאריך העברי; תאריך של כמה כרטיסים — פעם אחת —
 // מושהים כברירת מחדל, ונכנסים למסך רק כשמשחררים אותם ליום שלהם (kind 'ev', hidden: false), בשורה שלהם או ב«השבוע במסך»;
 // ובאירוע — גם שעות ליום אחד. הקדשה ידנית (`hg_screen`, kind 'ded') — במסך מרגע שנרשמה.
 // השם של תאריך — «שם לתצוגה במסך», ובלעדיו השם שבתאריך (`dateShow`); תאריך בלי שום שם — מושהה, ובמקום השם «חסר פרטים».
-// «לזכות השותפים» שבתחתית המסך — כרטיסי VIP, מושהים כברירת מחדל: רק מי ששוחרר למסך (`hg_donors.screen_on`), ומשוחרר עד שמשהים אותו. דף התצוגה — בריפו הדפים, דרך השער gr-gate, באותו חישוב.
+// «לזכות השותפים» שבתחתית המסך — כרטיסי VIP, מושהים כברירת מחדל: רק מי ששוחרר למסך (`hg_donors.screen_on`), ומשוחרר עד שמשהים אותו. דף התצוגה — בריפו הדפים, דרך השער hg-gate, באותו חישוב.
 import { comboValue, esc, openModal, toast } from '../../core/ui.js';
 import { dayAdd, dayNoon, dayToday } from '../../core/util.js';
 import { hebNext, hebrewDate } from '../../core/hebrew.js';
@@ -14,16 +14,16 @@ import { icon } from '../icons.js';
 import { $, checked, dateShow, DONOR_DATE_KINDS, dmyDate, donorById, emptyHint, pauseBtnHTML, pauseTagHTML, gSortDonors, insert, settingJson, update, upsertBy, val } from '../domain.js';
 import { comboDef, comboHTML } from '../../core/ui.js';
 
-var SCR_PAGE_URL = 'https://ygtotlrl-lab.github.io/dapim/screen/';
+var SCR_PAGE_URL = 'https://ygtotlrl-lab.github.io/dapim/masach/';
 var SCR_CFG_KEY = 'screen_cfg', SCR_CODE_KEY = 'screen_code';
 var SCR_DOW = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 // «השבוע במסך» עובר לשבוע הבא במוצאי שבת, בשעה הזו
 var SCR_WEEK_HOUR = 20;
 // הסוגים — כמו בתאריכים שבכרטיס, ויום ההולדת של בעל הכרטיס עצמו
 var SCR_KINDS = { birth: 'יום הולדת', family: 'יום הולדת במשפחה', yahrzeit: 'יארצייט', other: 'תאריך', wed: 'יום נישואין', ded: 'הקדשה' };
-// ברירת המחדל — כמו ב«יש קונה עולמו», ונערכת בהגדרות המסך
+// ברירת המחדל — ונערכת בהגדרות המסך
 var SCR_DEFAULT = {
-  layout: 'port', turn: 0, secs: 10, title: 'הפעילות במרכז החסד', sub: 'מוקדשת היום, {תאריך},', board: 'לזכות השותפים היקרים',
+  layout: 'port', turn: 0, secs: 10, title: 'הלימוד בישיבה', sub: 'מוקדש היום, {תאריך},', board: 'לזכות השותפים היקרים',
   texts: { birth: 'מזל טוב ליום הולדתו', family: 'מזל טוב ליום ההולדת', yahrzeit: 'לעילוי נשמת', other: 'לזכות', wed: 'מזל טוב ליום הנישואין' }
 };
 // סיבוב התמונה — לטלוויזיה שתלויה על הצד והדפדפן שבה מצייר לרוחב: הדף מסתובב כולו (`turn`, במעלות)

@@ -397,3 +397,266 @@ create trigger hg_screen_history AFTER INSERT OR DELETE OR UPDATE ON public.hg_s
 drop trigger if exists a_lww_guard on public.hg_screen;
 create trigger a_lww_guard BEFORE UPDATE ON public.hg_screen FOR EACH ROW EXECUTE FUNCTION sh_lww_guard();
 create index if not exists hg_screen_sday on public.hg_screen (sday) where not deleted;
+
+-- הו״ק — סגירת יגל וקארדקום: השמות בארבע רשימות, ומה שהיה במקור ב-info.
+create table if not exists public.hg_so_people (
+  client_id text not null,
+  list text not null,
+  name text not null,
+  phone text,
+  email text,
+  address text,
+  ambassador text,
+  donor_client_id text,
+  info jsonb not null default '{}'::jsonb,
+  note text,
+  sort integer not null default 0,
+  deleted boolean not null default false,
+  deleted_at timestamp with time zone,
+  created_at timestamp with time zone not null default now(),
+  updated_at bigint not null,
+  deleted_by text,
+  constraint hg_so_people_donor_fk FOREIGN KEY (donor_client_id) REFERENCES public.hg_donors(client_id) ON DELETE RESTRICT,
+  constraint hg_so_people_list_check CHECK ((list = ANY (ARRAY['so'::text, 'once'::text, 'alumni'::text, 'parents'::text]))),
+  constraint hg_so_people_name_req CHECK ((deleted OR (name <> ''::text))),
+  constraint hg_so_people_pkey PRIMARY KEY (client_id)
+);
+CREATE index if not exists hg_so_people_donor_idx ON public.hg_so_people USING btree (donor_client_id);
+revoke all on table public.hg_so_people from anon, authenticated;
+grant select, insert, update on table public.hg_so_people to authenticated;
+grant all on table public.hg_so_people to service_role;
+alter table public.hg_so_people enable row level security;
+drop policy if exists hg_so_people_users on public.hg_so_people;
+create policy hg_so_people_users on public.hg_so_people as permissive for all to authenticated using ((select hg_is_user())) with check ((select hg_is_user()));
+drop trigger if exists hg_so_people_history on public.hg_so_people;
+create trigger hg_so_people_history AFTER INSERT OR DELETE OR UPDATE ON public.hg_so_people FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
+drop trigger if exists a_lww_guard on public.hg_so_people;
+create trigger a_lww_guard BEFORE UPDATE ON public.hg_so_people FOR EACH ROW EXECUTE FUNCTION sh_lww_guard();
+
+-- הו״ק — השיחות; המצב של כל איש נגזר מהאחרונה.
+create table if not exists public.hg_so_calls (
+  client_id text not null,
+  person_client_id text not null,
+  called_on date,
+  caller text,
+  result text not null,
+  back_on date,
+  note text,
+  deleted boolean not null default false,
+  deleted_at timestamp with time zone,
+  created_at timestamp with time zone not null default now(),
+  updated_at bigint not null,
+  deleted_by text,
+  constraint hg_so_calls_person_fk FOREIGN KEY (person_client_id) REFERENCES public.hg_so_people(client_id) ON DELETE RESTRICT,
+  constraint hg_so_calls_pkey PRIMARY KEY (client_id)
+);
+CREATE index if not exists hg_so_calls_person_idx ON public.hg_so_calls USING btree (person_client_id);
+revoke all on table public.hg_so_calls from anon, authenticated;
+grant select, insert, update on table public.hg_so_calls to authenticated;
+grant all on table public.hg_so_calls to service_role;
+alter table public.hg_so_calls enable row level security;
+drop policy if exists hg_so_calls_users on public.hg_so_calls;
+create policy hg_so_calls_users on public.hg_so_calls as permissive for all to authenticated using ((select hg_is_user())) with check ((select hg_is_user()));
+drop trigger if exists hg_so_calls_history on public.hg_so_calls;
+create trigger hg_so_calls_history AFTER INSERT OR DELETE OR UPDATE ON public.hg_so_calls FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
+drop trigger if exists a_lww_guard on public.hg_so_calls;
+create trigger a_lww_guard BEFORE UPDATE ON public.hg_so_calls FOR EACH ROW EXECUTE FUNCTION sh_lww_guard();
+
+-- המשכורות — הצוות; למנהל בלבד, כמו ארבע הטבלאות שאחריה.
+create table if not exists public.hg_staff (
+  client_id text not null,
+  name text not null,
+  role text,
+  section integer not null,
+  agreed numeric(14,2),
+  travel numeric(14,2),
+  pay_type text,
+  transfer text,
+  days_week numeric,
+  days_month numeric,
+  hours_day numeric,
+  hour_base numeric(14,2),
+  sort numeric not null default 0,
+  deleted boolean not null default false,
+  deleted_at timestamp with time zone,
+  created_at timestamp with time zone not null default now(),
+  updated_at bigint not null,
+  deleted_by text,
+  constraint hg_staff_name_req CHECK ((deleted OR (name <> ''::text))),
+  constraint hg_staff_pkey PRIMARY KEY (client_id),
+  constraint hg_staff_section_check CHECK ((section = ANY (ARRAY[1, 2, 3])))
+);
+revoke all on table public.hg_staff from anon, authenticated;
+grant select, insert, update on table public.hg_staff to authenticated;
+grant all on table public.hg_staff to service_role;
+alter table public.hg_staff enable row level security;
+drop policy if exists hg_staff_users on public.hg_staff;
+create policy hg_staff_users on public.hg_staff as permissive for all to authenticated using ((select hg_is_admin())) with check ((select hg_is_admin()));
+drop trigger if exists hg_staff_history on public.hg_staff;
+create trigger hg_staff_history AFTER INSERT OR DELETE OR UPDATE ON public.hg_staff FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
+drop trigger if exists a_lww_guard on public.hg_staff;
+create trigger a_lww_guard BEFORE UPDATE ON public.hg_staff FOR EACH ROW EXECUTE FUNCTION sh_lww_guard();
+
+-- המשכורות — חודשי השכר ועלויות המעסיק; המזהה — החודש.
+create table if not exists public.hg_pay_months (
+  client_id text not null,
+  fund numeric(14,2),
+  inst numeric(14,2),
+  reported boolean not null default false,
+  deleted boolean not null default false,
+  deleted_at timestamp with time zone,
+  created_at timestamp with time zone not null default now(),
+  updated_at bigint not null,
+  deleted_by text,
+  constraint hg_pay_months_month_check CHECK ((client_id ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text)),
+  constraint hg_pay_months_pkey PRIMARY KEY (client_id)
+);
+revoke all on table public.hg_pay_months from anon, authenticated;
+grant select, insert, update on table public.hg_pay_months to authenticated;
+grant all on table public.hg_pay_months to service_role;
+alter table public.hg_pay_months enable row level security;
+drop policy if exists hg_pay_months_users on public.hg_pay_months;
+create policy hg_pay_months_users on public.hg_pay_months as permissive for all to authenticated using ((select hg_is_admin())) with check ((select hg_is_admin()));
+drop trigger if exists hg_pay_months_history on public.hg_pay_months;
+create trigger hg_pay_months_history AFTER INSERT OR DELETE OR UPDATE ON public.hg_pay_months FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
+drop trigger if exists a_lww_guard on public.hg_pay_months;
+create trigger a_lww_guard BEFORE UPDATE ON public.hg_pay_months FOR EACH ROW EXECUTE FUNCTION sh_lww_guard();
+
+-- המשכורות — שורה לכל איש צוות בחודש.
+create table if not exists public.hg_pay_rows (
+  client_id text not null,
+  month text not null,
+  staff_client_id text,
+  name text not null,
+  section integer not null,
+  agreed numeric(14,2),
+  gross numeric(14,2),
+  gross_mode text not null default 'auto'::text,
+  detail text,
+  travel numeric(14,2),
+  bonus numeric(14,2),
+  opt_ded numeric(14,2),
+  opt_detail text,
+  paid boolean not null default false,
+  paid_amount numeric(14,2),
+  mand numeric(14,2),
+  net_override numeric(14,2),
+  pay_override numeric(14,2),
+  pay_type text,
+  transfer text,
+  deleted boolean not null default false,
+  deleted_at timestamp with time zone,
+  created_at timestamp with time zone not null default now(),
+  updated_at bigint not null,
+  deleted_by text,
+  constraint hg_pay_rows_mode_check CHECK ((gross_mode = ANY (ARRAY['auto'::text, 'manual'::text]))),
+  constraint hg_pay_rows_month_check CHECK ((month ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text)),
+  constraint hg_pay_rows_pkey PRIMARY KEY (client_id)
+);
+CREATE index if not exists hg_pay_rows_month_idx ON public.hg_pay_rows USING btree (month);
+revoke all on table public.hg_pay_rows from anon, authenticated;
+grant select, insert, update on table public.hg_pay_rows to authenticated;
+grant all on table public.hg_pay_rows to service_role;
+alter table public.hg_pay_rows enable row level security;
+drop policy if exists hg_pay_rows_users on public.hg_pay_rows;
+create policy hg_pay_rows_users on public.hg_pay_rows as permissive for all to authenticated using ((select hg_is_admin())) with check ((select hg_is_admin()));
+drop trigger if exists hg_pay_rows_history on public.hg_pay_rows;
+create trigger hg_pay_rows_history AFTER INSERT OR DELETE OR UPDATE ON public.hg_pay_rows FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
+drop trigger if exists a_lww_guard on public.hg_pay_rows;
+create trigger a_lww_guard BEFORE UPDATE ON public.hg_pay_rows FOR EACH ROW EXECUTE FUNCTION sh_lww_guard();
+
+-- המשכורות — ההיעדרויות; משפיעות על הברוטו האוטומטי של חודש השכר.
+create table if not exists public.hg_absences (
+  client_id text not null,
+  staff_client_id text,
+  name text,
+  adate date,
+  heb_date text,
+  reason text,
+  approved boolean not null default false,
+  action text not null,
+  kind text not null default 'none'::text,
+  qty numeric,
+  amount numeric(14,2),
+  rate_used numeric,
+  hours_used numeric,
+  pay_month text,
+  deleted boolean not null default false,
+  deleted_at timestamp with time zone,
+  created_at timestamp with time zone not null default now(),
+  updated_at bigint not null,
+  deleted_by text,
+  constraint hg_absences_kind_check CHECK ((kind = ANY (ARRAY['none'::text, 'hours'::text, 'days'::text, 'amount'::text]))),
+  constraint hg_absences_month_check CHECK ((pay_month ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text)),
+  constraint hg_absences_pkey PRIMARY KEY (client_id)
+);
+revoke all on table public.hg_absences from anon, authenticated;
+grant select, insert, update on table public.hg_absences to authenticated;
+grant all on table public.hg_absences to service_role;
+alter table public.hg_absences enable row level security;
+drop policy if exists hg_absences_users on public.hg_absences;
+create policy hg_absences_users on public.hg_absences as permissive for all to authenticated using ((select hg_is_admin())) with check ((select hg_is_admin()));
+drop trigger if exists hg_absences_history on public.hg_absences;
+create trigger hg_absences_history AFTER INSERT OR DELETE OR UPDATE ON public.hg_absences FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
+drop trigger if exists a_lww_guard on public.hg_absences;
+create trigger a_lww_guard BEFORE UPDATE ON public.hg_absences FOR EACH ROW EXECUTE FUNCTION sh_lww_guard();
+
+-- פרנס היום — תאריך שחוזר בכל שנה עברית, ומה נתרם בכל שנה (years — לפי השנה העברית).
+create table if not exists public.hg_parnas (
+  client_id text not null,
+  ddate date not null,
+  details text not null,
+  kind text not null default 'יארצייט'::text,
+  donor text,
+  responsible text,
+  years jsonb not null default '{}'::jsonb,
+  note text,
+  deleted boolean not null default false,
+  deleted_at timestamp with time zone,
+  deleted_by text,
+  created_at timestamp with time zone not null default now(),
+  updated_at bigint not null,
+  constraint hg_parnas_pkey PRIMARY KEY (client_id),
+  constraint hg_parnas_details_req CHECK (deleted OR details <> '')
+);
+revoke all on table public.hg_parnas from anon, authenticated;
+grant select, insert, update on table public.hg_parnas to authenticated;
+grant all on table public.hg_parnas to service_role;
+alter table public.hg_parnas enable row level security;
+drop policy if exists hg_parnas_users on public.hg_parnas;
+create policy hg_parnas_users on public.hg_parnas as permissive for all to authenticated using ((select hg_is_user())) with check ((select hg_is_user()));
+drop trigger if exists hg_parnas_history on public.hg_parnas;
+create trigger hg_parnas_history AFTER INSERT OR DELETE OR UPDATE ON public.hg_parnas FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
+drop trigger if exists a_lww_guard on public.hg_parnas;
+create trigger a_lww_guard BEFORE UPDATE ON public.hg_parnas FOR EACH ROW EXECUTE FUNCTION sh_lww_guard();
+
+-- פרנס היום — התעודות שהונפקו.
+create table if not exists public.hg_certs (
+  client_id text not null,
+  cday date not null,
+  head text not null,
+  act text not null,
+  intro text,
+  name text not null,
+  tail text,
+  parnas_client_id text,
+  deleted boolean not null default false,
+  deleted_at timestamp with time zone,
+  deleted_by text,
+  created_at timestamp with time zone not null default now(),
+  updated_at bigint not null,
+  constraint hg_certs_pkey PRIMARY KEY (client_id),
+  constraint hg_certs_name_req CHECK (deleted OR name <> ''),
+  constraint hg_certs_parnas_fk FOREIGN KEY (parnas_client_id) REFERENCES public.hg_parnas(client_id) ON DELETE RESTRICT
+);
+create index if not exists hg_certs_parnas_idx on public.hg_certs (parnas_client_id);
+revoke all on table public.hg_certs from anon, authenticated;
+grant select, insert, update on table public.hg_certs to authenticated;
+grant all on table public.hg_certs to service_role;
+alter table public.hg_certs enable row level security;
+drop policy if exists hg_certs_users on public.hg_certs;
+create policy hg_certs_users on public.hg_certs as permissive for all to authenticated using ((select hg_is_user())) with check ((select hg_is_user()));
+drop trigger if exists hg_certs_history on public.hg_certs;
+create trigger hg_certs_history AFTER INSERT OR DELETE OR UPDATE ON public.hg_certs FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
+drop trigger if exists a_lww_guard on public.hg_certs;
+create trigger a_lww_guard BEFORE UPDATE ON public.hg_certs FOR EACH ROW EXECUTE FUNCTION sh_lww_guard();

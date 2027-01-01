@@ -1,3 +1,4 @@
+import { gauthIsAdmin } from '../core/gauth.js';
 // app/domain.js — הסנכרון, הכתיבה המקומית, הנגזרות ורכיבי הממשק
 import { hebDate, hebDayLabel, hebNext } from '../core/hebrew.js';
 import { DAY_MONTHS, dayAdd, dayNoon, dayToday, sortCompare } from '../core/util.js';
@@ -271,6 +272,14 @@ function applyMirrorToState() {
   state.journal = liveRows('hg_journal');
   state.notes   = liveRows('hg_notes');
   state.scrRows = liveRows('hg_screen');
+  state.soPeople = liveRows('hg_so_people');
+  state.soCalls = liveRows('hg_so_calls');
+  state.parnas = liveRows('hg_parnas');
+  state.certs = liveRows('hg_certs');
+  state.staff = liveRows('hg_staff');
+  state.payMonths = liveRows('hg_pay_months');
+  state.payRows = liveRows('hg_pay_rows');
+  state.absences = liveRows('hg_absences');
 }
 
 // ── כתיבה מקומית ──
@@ -325,7 +334,8 @@ function update(table, id, patch) {
 var PC_CHILDREN = {
   hg_donors: [{ t: 'hg_pledges', fk: 'donor_client_id' }, { t: 'hg_txns', fk: 'donor_client_id' },
              { t: 'hg_plan_items', fk: 'donor_client_id' }],
-  hg_pledges: [{ t: 'hg_txns', fk: 'pledge_client_id' }]
+  hg_pledges: [{ t: 'hg_txns', fk: 'pledge_client_id' }],
+  hg_so_people: [{ t: 'hg_so_calls', fk: 'person_client_id' }]
 };
 
 // הכתיבה לבנים עוברת ב-upsertLocal ולא ב-update — update חותם Date.now() ומבטל את ירושת החותמת.
@@ -413,7 +423,7 @@ function syncPull() {
   // ההקשר נלכד בכניסה לפונקציה ונבדק לפני המיזוג — עידן שנזרק בין המשיכה לכתיבה מבטל את המחזור.
   var _ep = ctxEpoch();
   // המשיכה והמיזוג — אחרי שהמילוי שבדשבורד נגמר: כל אחד מהם קוטע אותו
-  return shell.calm().then(function () { return Promise.all(TABLES.map(function (m) {
+  return shell.calm().then(function () { return Promise.all(TABLES.filter(function (m) { return !m.admin || gauthIsAdmin(); }).map(function (m) {
     // בלי סינון deleted — בלי ה-tombstones מחיקה ממכשיר אחר לא תגיע לכאן לעולם.
     // העימוד חובה: select('*') בבקשה אחת נחתך בשקט בתקרת db-max-rows.
     return _rowsPaged(function () {

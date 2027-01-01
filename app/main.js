@@ -24,7 +24,9 @@ import { STEPS_ACTIONS } from '../core/steps.js';
 import { cheerCheck, cheerMonth } from './cheer.js';
 import { motionHeld, motionLeft } from './motion.js';
 import { viewHome } from './screens/home.js';
-import { viewSalary } from './screens/salary.js';
+import { formAbs, formPayEmp, formPayRow, formStaff, payMonthKeys, payMonthShown, payOpen, payPaid, saveAbs, savePayEmp, savePayRow, saveStaff, viewAbsences, viewPayMonth, viewPayOver, viewStaff } from './screens/salary.js';
+import { certById, certDraw, certImg, certOf, certPdf, certsOpen, formCert, formParnas, parnasById, parnasListHTML, pnYearAdd, pnYearDel, saveParnas, viewParnas } from './screens/parnas.js';
+import { PAGE, soCallSave, soDial, soForm, soListHTML, soOpen, soSave, viewSo } from './screens/so.js';
 import { journalBody, journalShare, viewJournal } from './screens/journal.js';
 import { formCfg, formDed, formEv, saveCfg, saveDed, saveEv, scrAllToggle, scrPause, scrVipPause, scrLinkCopy, scrLiveMount, scrViewPut, scrWeekAll, viewScreen } from './screens/screen.js';
 import { viewDash } from './screens/dash.js';
@@ -169,9 +171,9 @@ document.title = self.APP.name;
 var VIEW_LOADING = '<div class="view-loading" role="status" aria-label="טוען"><span class="view-spin"></span></div>';
 
 // הכפתור הצף — הוספה במסך שיש בו מה להוסיף; בלוח הבקרה ובהגדרות אין.
-var FAB_ACT = { cards: 'donor-new', plan: 'plan-new', tasks: 'task-new', notes: 'note-new' };
+var FAB_ACT = { cards: 'donor-new', plan: 'plan-new', tasks: 'task-new', notes: 'note-new', so: 'so-new', parnas: 'pn-new', abs: 'abs-new', staff: 'staff-new' };
 
-var VIEWS = { home: viewHome, sal: viewSalary, journal: viewJournal, screen: viewScreen, dash: viewDash, cards: viewCards, plan: viewPlan, tasks: viewTasks,
+var VIEWS = { home: viewHome, sal: viewPayMonth, abs: viewAbsences, staff: viewStaff, over: viewPayOver, so: viewSo, parnas: viewParnas, journal: viewJournal, screen: viewScreen, dash: viewDash, cards: viewCards, plan: viewPlan, tasks: viewTasks,
               notes: viewNotes, settings: viewSettings };
 
 // ההגדרות — למנהלים בלבד, כמו בגיוס, וכך גם במסד (hg_is_admin): מי שאינו מנהל אינו רואה את המסך, ובמקומו — «חשבון» (התראות במכשיר ויציאה), בחלון.
@@ -258,6 +260,10 @@ function go(screen) {
   if (screen === 'tasks') { state.tasks_ui.extra = ''; state.tasks_ui.q = ''; }
   if (screen === 'journal') { state.jDay = dayToday(); state.jArc = false; state.jWho = ''; }
   if (screen === 'screen') state.scrDay = dayToday();
+  if (screen === 'so') state.so = { list: 'so', q: '', st: '', amb: '', n: PAGE };
+  if (screen === 'parnas') state.pnQ = '';
+  if (screen === 'sal') state.payMonth = '';
+  if (screen === 'abs') state.absF = { who: '', m: '' };
   closeModal();
   render();
 }
@@ -276,6 +282,9 @@ function cardsRefresh() {
   box.innerHTML = cardRowsHTML();
   scrollPut(scr);
 }
+
+// הו״ק — החיפוש מצייר את הרשימה בלבד
+function soRefresh() { var b = $('#so-list'); if (b) b.innerHTML = soListHTML(); else render(); }
 
 // ── גרירה ──
 // כל גרירה עוברת במנגנון שבליבה — הרשימות בהגדרות והפתקים; המחיל לכל סוג רשום ב-dragDef.
@@ -432,7 +441,54 @@ var DOM_ACTIONS = {
 
 
 
-  // ── שטרות ──
+  // ── הו״ק ──
+  'so-list': function (el) { state.so = { list: el.dataset.v, q: '', st: '', amb: '', n: PAGE }; render(); },
+  'so-more': function () { state.so.n += PAGE; soRefresh(); },
+  'so-open': function (el) { soOpen(el.dataset.id); },
+  'so-new': function () { soForm(''); },
+  'so-edit': function (el) { soForm(el.dataset.id); },
+  'so-save': saver(soSave, MSG_SAVED_OK),
+  'so-dial': function (el) { soDial(el.dataset.id, el.dataset.k); },
+  'so-call-save': saver(soCallSave, MSG_SAVED_OK),
+  'so-call-del': function (el) { return delAsk('למחוק את השיחה?', 'hg_so_calls', el.dataset.id); },
+  'so-del': function (el) { return delAsk('למחוק את השם? השיחות שלו יימחקו איתו.', 'hg_so_people', el.dataset.id); },
+
+  // ── פרנס היום ──
+  'pn-new': function () { formParnas(''); },
+  'pn-edit': function (el) { formParnas(el.dataset.id); },
+  'pn-save': saver(saveParnas, MSG_SAVED_OK),
+  'pn-del': function (el) { return delAsk('למחוק את הפרנס?', 'hg_parnas', el.dataset.id); },
+  'pn-y-add': function () { pnYearAdd(); },
+  'pn-y-del': function (el) { pnYearDel(el.dataset.y); },
+  'pn-cert': function (el) { formCert(certOf(parnasById(el.dataset.id))); },
+  'pn-manual': function () { formCert(null); },
+  'pn-certs': function () { certsOpen(); },
+  'ct-open': function (el) { formCert(certById(el.dataset.id)); },
+  'ct-del': function (el) { return delAsk('למחוק את התעודה מהרשימה?', 'hg_certs', el.dataset.id); },
+  'ct-img': function () { certImg(); },
+  'ct-pdf': function () { return certPdf(); },
+
+  // ── משכורות ──
+  'pay-month': function (el) { var k = payMonthKeys(), i = k.indexOf(payMonthShown()) + +el.dataset.d; if (k[i]) { state.payMonth = k[i]; render(); } },
+  'pay-go': function (el) { go('sal'); state.payMonth = el.dataset.m; render(); },
+  'pay-year': function (el) { var ys = payMonthKeys().map(function (k) { return k.slice(0, 4); }).filter(function (y, i, a) { return a.indexOf(y) === i; }), c = ys.indexOf(state.payYear); if (c < 0) c = ys.length - 1; if (ys[c + +el.dataset.d]) { state.payYear = ys[c + +el.dataset.d]; render(); } },
+  'pay-open': function (el) { payOpen(el.dataset.m); render(); },
+  'pay-paid': function (el) { return payPaid(el.dataset.id).then(function () { render(); }).catch(errToast); },
+  'pay-row': function (el) { formPayRow(el.dataset.id); },
+  'pay-row-save': saver(savePayRow, MSG_SAVED_OK),
+  'pay-row-del': function (el) { return delAsk('להסיר את השורה מחודש השכר?', 'hg_pay_rows', el.dataset.id); },
+  'pay-emp': function () { formPayEmp(); },
+  'pay-emp-save': saver(savePayEmp, MSG_SAVED_OK),
+  'abs-new': function () { formAbs(''); },
+  'abs-edit': function (el) { formAbs(el.dataset.id); },
+  'abs-save': saver(saveAbs, MSG_SAVED_OK),
+  'abs-del': function (el) { return delAsk('למחוק את ההיעדרות?', 'hg_absences', el.dataset.id); },
+  'staff-new': function () { formStaff(''); },
+  'staff-edit': function (el) { formStaff(el.dataset.id); },
+  'staff-save': saver(saveStaff, MSG_SAVED_OK),
+  'staff-del': function (el) { return delAsk('למחוק את איש הצוות? חודשי השכר שנרשמו לו נשארים.', 'hg_staff', el.dataset.id); },
+
+  // ── פתקים ──
   // ── יומן ──
   'j-day': function (el) { state.jDay = el.dataset.day; state.jArc = false; render(); },
   'j-arc': function () { state.jArc = !state.jArc; render(); },
@@ -525,6 +581,9 @@ document.addEventListener('input', function (e) {
   var el = e.target;
   if (!el.dataset) return;
   if (el.dataset.inp === 'cards-q') { state.cards.q = el.value; cardsRefresh(); }
+  if (el.dataset.inp === 'pn-q') { state.pnQ = el.value; var pb = $('#pn-list'); if (pb) pb.innerHTML = parnasListHTML(); }
+  if (el.dataset.inp === 'ct') certDraw();
+  if (el.dataset.inp === 'so-q') { state.so.q = el.value; state.so.n = PAGE; soRefresh(); }
   if (el.dataset.inp === 'tasks-q') { state.tasks_ui.q = el.value; tasksRefresh(); }
   if (el.dataset.inp === 'dtp-time') dtInput(el);
   if (el.dataset.inp === 'dx-label') { dxShowAuto(); return; }
@@ -547,6 +606,11 @@ document.addEventListener('change', function (e) {
   if (el.dataset.inp === 'card-note') { var pn = cardNoteSave(el); if (pn) pn.then(function () { render(); }).catch(errToast); return; }
   if (el.dataset.chg === 'scr-all') { scrAllToggle(); return; }
   if (el.dataset.chg === 'j-who') { state.jWho = el.value; state.jArc = false; render(); return; }
+  if (el.dataset.chg === 'so-st') { state.so.st = el.value; state.so.n = PAGE; soRefresh(); return; }
+  if (el.dataset.chg === 'so-amb') { state.so.amb = el.value; state.so.n = PAGE; soRefresh(); return; }
+  if (el.dataset.chg === 'abs-who') { state.absF.who = el.value; render(); return; }
+  if (el.dataset.chg === 'abs-m') { state.absF.m = el.value; render(); return; }
+  if (el.dataset.chg === 'pay-who') { state.payWho = el.value; render(); return; }
   if (el.dataset.chg === 'cards-aff') { state.cards.aff = el.value; cardsRefresh(); return; }
   if (el.dataset.chg === 'cards-pf') { state.cards.pf = el.value; cardsRefresh(); return; }
   if (el.dataset.chg === 'so-uneq') { soUneqToggle(); return; }

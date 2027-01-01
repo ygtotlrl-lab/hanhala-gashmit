@@ -41,7 +41,8 @@ function goalRow(act, label, n) {
 }
 
 function viewSettings() {
-  var h = '<div class="grid2">' + LISTS.map(lookupCardHTML).join('') + '</div>';
+  var h = '<div class="grid2">' + LISTS.filter(function (l) { return !l.pay; }).map(lookupCardHTML).join('') + '</div>' +
+    '<h2 class="set-h">משכורות</h2><div class="grid2">' + LISTS.filter(function (l) { return l.pay; }).map(lookupCardHTML).join('') + '</div><h2 class="set-h">יעדים וחשבון</h2>';
 
   // ── היעדים — השנתי, והחודשי והבונוס: אחד לכל החודשים ──
   h += '<section class="card"><h2>יעד חודשי ושנתי</h2>' + goalRow('target-year', 'יעד שנתי', targetYear()) +

@@ -20,6 +20,10 @@ var LK_PTYPE = 'ptype';
 var LK_AFFIL = 'affiliation';
 var LK_AMBASSADOR = 'ambassador';
 var LK_DOMAIN = 'domain';
+var LK_STAFF_ROLE = 'staff_role';
+var LK_PAY_TYPE = 'pay_type';
+var LK_TRANSFER = 'transfer';
+var LK_ABS_ACT = 'absence_action';
 
 var LISTS = [
   // הקטגוריות — הדשבורד וחלונות היומן מחולקים לפיהן, והתכנית — לפי השגרירים
@@ -28,7 +32,12 @@ var LISTS = [
   { kind: LK_PTYPE, title: 'סוגי התחייבויות', one: 'סוג', dflt: [] },
   { kind: LK_AFFIL, title: 'שייכויות', one: 'שייכות', dflt: [] },
   { kind: LK_AMBASSADOR, title: 'שגרירים', one: 'שגריר', dflt: [] },
-  { kind: LK_DOMAIN, title: 'תחומי משימות', one: 'תחום', dflt: ['כספים', 'שימור תורמים', 'תשתיות'] }
+  { kind: LK_DOMAIN, title: 'תחומי משימות', one: 'תחום', dflt: ['כספים', 'שימור תורמים', 'תשתיות'] },
+  // המשכורות — pay: בהגדרות, בחלק משלהן
+  { kind: LK_STAFF_ROLE, title: 'תפקידים', one: 'תפקיד', dflt: [], pay: true },
+  { kind: LK_PAY_TYPE, title: 'סוגי משכורת', one: 'סוג', dflt: ['תלוש', 'מילגה', 'מזומן', 'הסדר'], pay: true },
+  { kind: LK_TRANSFER, title: 'אמצעי העברה', one: 'אמצעי', dflt: ['צ׳ק', 'העברה בנקאית', 'מזומן', 'הסדר', 'אחר'], pay: true },
+  { kind: LK_ABS_ACT, title: 'פעולות בהיעדרות', one: 'פעולה', dflt: ['הורדת משכורת', 'העלאת משכורת', 'אזהרה', 'שיחה', 'רישום'], pay: true }
 ];
 
 // ── המשימות ──
@@ -69,6 +78,8 @@ var TABS = [
 ];
 
 var MORE = [
+  { id: 'parnas', ic: 'cert', label: 'פרנס היום' },
+  { id: 'so', ic: 'so', label: 'הו״ק' },
   { id: 'journal', ic: 'journal', label: 'יומן', title: 'יומן עבודה' },
   { id: 'notes', ic: 'notes', label: 'פתקים' },
   { id: 'screen', ic: 'screen', label: 'מסך', title: 'מסך התצוגה' },
@@ -78,7 +89,18 @@ var MORE = [
 // המסכים שמחוץ לחלק הגיוס — הראשי, והמשכורות
 var HOME = { id: 'home', ic: 'home', label: 'ראשי', title: 'הנהלה גשמית' };
 var PAY_TABS = [
-  { id: 'sal', ic: 'pay', label: 'משכורות' }
+  { id: 'sal', ic: 'pay', label: 'חודש שכר' },
+  { id: 'abs', ic: 'absence', label: 'היעדרויות' },
+  { id: 'staff', ic: 'staff', label: 'הצוות' },
+  { id: 'over', ic: 'stats', label: 'סקירה' }
+];
+// הו״ק — הרשימות, והסימונים: [הערך שנשמר, השם במסך, הגוון, הטיפול הסתיים]
+var SO_LISTS = [['so', 'הוראות קבע'], ['once', 'חד־פעמיים'], ['alumni', 'בוגרים'], ['parents', 'הורים']];
+var SO_RESULTS = [
+  ['פעילה', 'פעילה', 'ok', true], ['טופל: פעיל באור הגאולה', 'פעיל באור הגאולה', 'ok', true], ['הקים הו"ק באור הגאולה', 'הקים הו״ק באור הגאולה', 'ok', true],
+  ['תרומה חד פעמית', 'תרומה חד־פעמית', 'ok', true], ['ימשיך לתרום חד פעמי', 'ימשיך חד־פעמי', 'ok', true], ['נשלח קישור לתרומה', 'נשלח קישור', 'gold', false],
+  ['לחזור אליו מאוחר יותר - ראה בהערות', 'לחזור אליו', 'warn', false], ['לא ענה – לנסות שוב', 'לא ענה', 'warn', false], ['תקלה טכנית - ראה בהערות', 'תקלה טכנית', 'warn', false],
+  ['טופל: סירב לחידוש', 'סירב לחידוש', 'bad', true], ['לא מעוניין', 'לא מעוניין', 'bad', true], ['טופל: שותפות הורים, לא מעוניין להקמת הו"ק', 'שותפות הורים בלבד', '', true], ['לא לפנות', 'לא לפנות', '', true], ['הערה', 'הערה', '', false]
 ];
 
 // ── הודעות פר-אפליקציה ──
@@ -144,7 +166,8 @@ var KV_TABLE = 'hg_settings';
 // ── PUSH_CFG ──
 // הסדר שומר על המפתח הזר — כרטיסים לפני התחייבויות ושורות תכנית, התחייבויות לפני תשלומים, והלוואות לפני תנועותיהן;
 var PUSH_TABLES = ['hg_donors', 'hg_dates', 'hg_pledges', 'hg_txns', 'hg_plan_items', 'hg_tasks',
-                   'hg_notes', KV_TABLE, 'hg_lookups', 'hg_journal', 'hg_screen'];
+                   'hg_notes', KV_TABLE, 'hg_lookups', 'hg_journal', 'hg_screen',
+                   'hg_so_people', 'hg_so_calls', 'hg_parnas', 'hg_certs', 'hg_staff', 'hg_pay_months', 'hg_pay_rows', 'hg_absences'];
 
 // אין כאן סדר תצוגה — המיון של כל רשומה בפונקציה אחת בתחום.
 var TABLES = [
@@ -158,7 +181,16 @@ var TABLES = [
   { t: KV_TABLE,         key: 'key',       soft: false },
   { t: 'hg_lookups',      key: 'client_id', soft: true },
   { t: 'hg_journal',      key: 'client_id', soft: true },
-  { t: 'hg_screen',       key: 'client_id', soft: true }
+  { t: 'hg_screen',       key: 'client_id', soft: true },
+  { t: 'hg_so_people',    key: 'client_id', soft: true },
+  { t: 'hg_so_calls',     key: 'client_id', soft: true },
+  { t: 'hg_parnas',       key: 'client_id', soft: true },
+  { t: 'hg_certs',        key: 'client_id', soft: true },
+  // admin — נקראות רק למנהל, כמו במסד
+  { t: 'hg_staff', key: 'client_id', soft: true, admin: true },
+  { t: 'hg_pay_months', key: 'client_id', soft: true, admin: true },
+  { t: 'hg_pay_rows', key: 'client_id', soft: true, admin: true },
+  { t: 'hg_absences', key: 'client_id', soft: true, admin: true }
 ];
 
 var EPS = 0.005;
@@ -189,7 +221,7 @@ var MSG_GOAL_BONUS_SAVED = 'יעד הבונוס נשמר';
 
 // אמצעי שאינו תשלום ישיר — קבועים, מתחת לאמצעים שבהגדרות: [השם, האייקון]
 var PAY_OTHER = [['תרומה', 'heart'], ['קיזוז', 'coins'], ['ספק חיצוני', 'building'], ['משלם חיצוני', 'user'], ['מלווה חיצוני', 'loans']];
-export { AREAS, HOME, PAY_TABS, PAY_OTHER, TASK_SECTIONS, TASK_SOON_DAYS, MSG_TASK_DONE_PRE, MSG_TASK_DONE_POST, MSG_TASK_DONE_ACT, MSG_TASK_BACK_PRE, MSG_TASK_BACK_POST, MSG_TASK_BACK_ACT, MSG_TASK_NEXT, DONOR_NEW_LABEL, DONOR_NO_PHONE, EPS, KV_TABLE, LISTS, LK_AFFIL, LK_AMBASSADOR,
+export { LK_ABS_ACT, LK_PAY_TYPE, LK_STAFF_ROLE, LK_TRANSFER, SO_LISTS, SO_RESULTS, AREAS, HOME, PAY_TABS, PAY_OTHER, TASK_SECTIONS, TASK_SOON_DAYS, MSG_TASK_DONE_PRE, MSG_TASK_DONE_POST, MSG_TASK_DONE_ACT, MSG_TASK_BACK_PRE, MSG_TASK_BACK_POST, MSG_TASK_BACK_ACT, MSG_TASK_NEXT, DONOR_NEW_LABEL, DONOR_NO_PHONE, EPS, KV_TABLE, LISTS, LK_AFFIL, LK_AMBASSADOR,
          LK_DOMAIN, LK_PTYPE, LK_SECTION, MORE,
          METHOD_SO, METHOD_DEBIT, isSoMethod, MSG_AMOUNT_POSITIVE, MSG_DELETE_ACT, MSG_REMOVE_ACT, MSG_DEL_DONOR,
          MSG_DEL_LOOKUP, MSG_DEL_NOTE, MSG_DEL_DED, MSG_DEL_PAY, MSG_DEL_PLAN, MSG_DEL_PLEDGE,
